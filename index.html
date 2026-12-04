@@ -1,3722 +1,636 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>منصة المسابقات المدرسية التفاعلية - ثانوية الوليدية الإعدادية</title>
-<style>
-  :root {
-    --bg-main: #0f172a;
-    --bg-card: #1e293b;
-    --bg-card-2: #273549;
-    --text-main: #f8fafc;
-    --text-muted: #94a3b8;
-    --accent: #0ea5e9;
-    --accent-2: #10b981;
-    --accent-warn: #f59e0b;
-    --accent-danger: #ef4444;
-    --border: rgba(255,255,255,0.12);
-    --shadow: 0 12px 30px rgba(0,0,0,0.35);
-  }
-  body.theme-national {
-    --bg-main: #0b2419;
-    --bg-card: #133827;
-    --bg-card-2: #1b4b35;
-    --accent: #16a34a;
-    --accent-2: #eab308;
-  }
-  body.theme-science {
-    --bg-main: #09192f;
-    --bg-card: #102a4c;
-    --bg-card-2: #173b69;
-    --accent: #38bdf8;
-    --accent-2: #2dd4bf;
-  }
-  body.theme-literary {
-    --bg-main: #23190d;
-    --bg-card: #362614;
-    --bg-card-2: #4a341c;
-    --accent: #eab308;
-    --accent-2: #fb923c;
-  }
-  body.theme-night {
-    --bg-main: #090b10;
-    --bg-card: #121622;
-    --bg-card-2: #1a2030;
-    --accent: #818cf8;
-    --accent-2: #34d399;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المسابقات التفاعلية - ثانوية الوليدية الإعدادية</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --accent: #10b981;
+      --accent-2: #3b82f6;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: #fff; }
+    .brand p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
+    .mode-switch { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-blue { background: var(--accent-2); color: #fff; }
+    .btn-warn { background: var(--warn); color: #1f1300; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
 
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-    background: var(--bg-main);
-    color: var(--text-main);
-    min-height: 100vh;
-    transition: background 0.2s ease, color 0.2s ease;
-  }
-
-  /* Header */
-  .topbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 18px;
-    background: var(--bg-card);
-    border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    position: sticky;
-    top: 0;
-    z-index: 40;
-  }
-  .brand-box {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .logo-wrap {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .logo-img {
-    width: 46px;
-    height: 46px;
-    border-radius: 10px;
-    object-fit: cover;
-    border: 2px solid var(--accent);
-    background: #fff;
-  }
-  .logo-default {
-    width: 46px;
-    height: 46px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-    font-weight: bold;
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-  }
-  .titles h1 {
-    margin: 0;
-    font-size: 1.1rem;
-    line-height: 1.25;
-  }
-  .titles p {
-    margin: 2px 0 0;
-    font-size: 0.8rem;
-    color: var(--text-muted);
-  }
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    align-items: center;
-  }
-
-  button, .btn {
-    background: var(--bg-card-2);
-    color: var(--text-main);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 0.84rem;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    touch-action: manipulation;
-    transition: transform 0.08s ease, background 0.12s ease, opacity 0.12s ease;
-    font-family: inherit;
-  }
-  button:hover { background: rgba(255,255,255,0.14); transform: translateY(-1px); }
-  button:active { transform: translateY(0); }
-  button.primary { background: var(--accent); color: #fff; border-color: transparent; font-weight: 600; }
-  button.success { background: var(--accent-2); color: #062116; border-color: transparent; font-weight: 700; }
-  button.warn { background: var(--accent-warn); color: #1f1300; border-color: transparent; font-weight: 700; }
-  button.danger { background: var(--accent-danger); color: #fff; border-color: transparent; font-weight: 600; }
-  button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
-
-  .container {
-    max-width: 1380px;
-    margin: 0 auto;
-    padding: 16px;
-  }
-
-  /* Rounds bar */
-  .rounds-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    background: var(--bg-card);
-    padding: 10px 14px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-    margin-bottom: 16px;
-  }
-  .round-tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .round-tab.active { background: var(--accent); color: #fff; font-weight: 700; }
-
-  /* Teams Grid */
-  .teams-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-    gap: 12px;
-    margin-bottom: 18px;
-  }
-  .team-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 13px;
-    box-shadow: var(--shadow);
-    position: relative;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-  }
-  .team-card.leader {
-    border-color: #facc15;
-    box-shadow: 0 0 0 1px rgba(250,204,21,0.35), var(--shadow);
-  }
-  .team-card.buzzed {
-    border-color: #ef4444;
-    box-shadow: 0 0 18px rgba(239,68,68,0.5);
-  }
-  .team-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
-  .team-name {
-    font-weight: 700;
-    font-size: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .rank-badge {
-    font-size: 0.75rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.1);
-  }
-  .team-score {
-    font-size: 1.75rem;
-    font-weight: 800;
-    color: var(--accent-2);
-    margin: 6px 0;
-  }
-  .team-meta {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-bottom: 8px;
-    min-height: 18px;
-  }
-  .jokers-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-bottom: 8px;
-  }
-  .joker-btn {
-    padding: 4px 7px;
-    font-size: 0.73rem;
-    border-radius: 6px;
-  }
-  .joker-btn.used {
-    text-decoration: line-through;
-    opacity: 0.35;
-  }
-  .joker-btn.armed {
-    background: #f59e0b;
-    color: #111;
-    font-weight: 700;
-    border-color: #fde047;
-  }
-  .score-controls {
-    display: flex;
-    gap: 6px;
-  }
-  .score-controls button { flex: 1; justify-content: center; padding: 5px; }
-
-  /* Domains & Questions */
-  .domains-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-    gap: 14px;
-  }
-  .domain-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px;
-    box-shadow: var(--shadow);
-  }
-  .domain-title {
-    margin: 0 0 10px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 1rem;
-  }
-  .q-list { display: flex; flex-direction: column; gap: 8px; }
-  .q-item {
-    background: var(--bg-card-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-  .q-item.done { opacity: 0.55; }
-  .q-text { font-size: 0.9rem; line-height: 1.35; }
-  .q-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-  .pill {
-    font-size: 0.7rem;
-    padding: 2px 7px;
-    border-radius: 999px;
-    background: rgba(255,255,255,0.1);
-    color: var(--text-main);
-  }
-
-  /* Question Stage Modal */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 6, 23, 0.82);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 60;
-    overflow-y: auto;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    width: 100%;
-    max-width: 960px;
-    max-height: 92vh;
-    overflow-y: auto;
-    padding: 22px;
-    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
-  }
-  .stage-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
-  }
-  .timer-box {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: var(--bg-card-2);
-    padding: 8px 14px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-  }
-  .timer-num {
-    font-size: 1.6rem;
-    font-weight: 800;
-    min-width: 44px;
-    text-align: center;
-    color: var(--accent-2);
-  }
-  .timer-num.danger { color: var(--accent-danger); }
-  .stage-question {
-    font-size: 1.45rem;
-    font-weight: 700;
-    line-height: 1.45;
-    margin: 12px 0 16px;
-    padding: 16px;
-    background: var(--bg-card-2);
-    border-radius: 14px;
-    border-right: 5px solid var(--accent);
-  }
-  .qcm-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .qcm-opt {
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: var(--bg-card-2);
-    border: 1px solid var(--border);
-    font-size: 1rem;
-  }
-  .qcm-opt.correct {
-    background: rgba(16, 185, 129, 0.25);
-    border-color: #10b981;
-    font-weight: 700;
-  }
-  .answer-reveal {
-    background: rgba(16, 185, 129, 0.14);
-    border: 1px solid rgba(16, 185, 129, 0.45);
-    padding: 12px 14px;
-    border-radius: 10px;
-    margin-bottom: 14px;
-    display: none;
-  }
-  .answer-reveal.show { display: block; }
-
-  .live-responses-box {
-    background: var(--bg-card-2);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    margin: 14px 0;
-  }
-  .resp-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .resp-chip {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 0.85rem;
-  }
-  .resp-chip.answered { border-color: var(--accent-2); }
-  .resp-chip.buzzed { border-color: #ef4444; background: rgba(239,68,68,0.18); font-weight: 700; }
-
-  .award-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  /* Forms & Tables */
-  input, select, textarea {
-    width: 100%;
-    padding: 9px 11px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: var(--bg-card-2);
-    color: var(--text-main);
-    font-family: inherit;
-    font-size: 0.9rem;
-  }
-  label { display: block; font-size: 0.84rem; color: var(--text-muted); margin-bottom: 4px; margin-top: 10px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: right; font-size: 0.88rem; }
-  th { background: var(--bg-card-2); }
-
-  /* Phone / Simulator & QR */
-  .sim-panel {
-    position: fixed;
-    bottom: 14px;
-    left: 14px;
-    width: 340px;
-    max-width: calc(100vw - 28px);
-    background: #0b1120;
-    border: 2px solid var(--accent);
-    border-radius: 22px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
-    z-index: 75;
-    display: none;
-    overflow: hidden;
-  }
-  .sim-panel.open { display: block; }
-  .sim-head {
-    background: var(--bg-card);
-    padding: 10px 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.85rem;
-    font-weight: 700;
-  }
-  .sim-body { padding: 14px; max-height: 430px; overflow-y: auto; }
-  .phone-opt-btn {
-    width: 100%;
-    text-align: right;
-    padding: 11px 13px;
-    margin-bottom: 8px;
-    border-radius: 10px;
-    font-size: 0.95rem;
-  }
-  .buzzer-big-btn {
-    width: 100%;
-    padding: 28px 16px;
-    font-size: 1.35rem;
-    font-weight: 800;
-    border-radius: 18px;
-    background: radial-gradient(circle at top, #f87171, #dc2626);
-    color: #fff;
-    border: 3px solid #fecaca;
-    box-shadow: 0 10px 25px rgba(220,38,38,0.45);
-  }
-
-  /* Certificate */
-  .cert-box {
-    background: #fff;
-    color: #111827;
-    border: 8px double #b45309;
-    border-radius: 14px;
-    padding: 28px;
-    text-align: center;
-  }
-  .cert-box h2 { color: #92400e; margin: 8px 0; font-size: 1.8rem; }
-
-  .toast {
-    position: fixed;
-    bottom: 18px;
-    right: 18px;
-    background: var(--bg-card);
-    color: var(--text-main);
-    border: 1px solid var(--accent);
-    padding: 10px 16px;
-    border-radius: 10px;
-    box-shadow: var(--shadow);
-    z-index: 90;
-    opacity: 0;
-    transform: translateY(10px);
-    transition: all 0.18s ease;
-    pointer-events: none;
-  }
-  .toast.show { opacity: 1; transform: translateY(0); }
-
-  @media print {
-    body * { visibility: hidden; }
-    #printArea, #printArea * { visibility: visible; }
-    #printArea { position: fixed; inset: 0; background: #fff; color: #000; padding: 20px; }
-  }
-
-  /* Contestant Simplified View */
-  body.contestant-mode .topbar,
-  body.contestant-mode .container,
-  body.contestant-mode .sim-panel,
-  body.contestant-mode .modal-backdrop {
-    display: none !important;
-  }
-  .contestant-shell {
-    display: none;
-    min-height: 100vh;
-    padding: 18px;
-    max-width: 540px;
-    margin: 0 auto;
-    flex-direction: column;
-    justify-content: center;
-  }
-  body.contestant-mode .contestant-shell {
-    display: flex;
-  }
-  .contestant-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 20px;
-    box-shadow: var(--shadow);
-  }
-  .contestant-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 16px;
-  }
-  .contestant-q {
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.5;
-    background: var(--bg-card-2);
-    padding: 14px;
-    border-radius: 14px;
-    border-right: 4px solid var(--accent);
-    margin-bottom: 14px;
-  }
-
-  @keyframes buzzerFlash {
-    0%, 100% { transform: scale(1); box-shadow: 0 0 0 4px #ef4444, 0 0 32px rgba(239,68,68,0.85); }
-    50% { transform: scale(1.015); box-shadow: 0 0 0 7px #fde047, 0 0 42px rgba(239,68,68,1); }
-  }
-  .buzzer-flash-active {
-    animation: buzzerFlash 0.35s ease-in-out 4 !important;
-    border-color: #ef4444 !important;
-  }
-  .supervisor-buzzer-banner {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 18px;
-    margin-bottom: 14px;
-    border-radius: 14px;
-    background: linear-gradient(90deg, #991b1b, #dc2626);
-    color: #fff;
-    border: 2px solid #fecaca;
-    font-weight: 800;
-    font-size: 1.1rem;
-    box-shadow: 0 10px 30px rgba(220, 38, 38, 0.55);
-  }
-  .supervisor-buzzer-banner.show {
-    display: flex;
-  }
-</style>
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .card {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2, .card h3 { margin-top: 0; }
+    label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 12px;
+    }
+    .pin-badge {
+      display: inline-block;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+    }
+    #qrcodeBox {
+      background: #ffffff;
+      padding: 14px;
+      border-radius: 14px;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      margin: 10px 0;
+    }
+    .link-box {
+      background: #0f172a;
+      border: 1px dashed var(--border);
+      padding: 10px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      word-break: break-all;
+      color: #93c5fd;
+      margin-bottom: 10px;
+      direction: ltr;
+      text-align: left;
+    }
+    .buzzer-btn {
+      width: 100%;
+      padding: 22px;
+      font-size: 1.4rem;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #ef4444, #dc2626);
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(239, 68, 68, 0.35);
+    }
+    .lifelines { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 10px; }
+    .option-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-align: right;
+      padding: 14px;
+    }
+    .option-btn.selected { border-color: var(--accent); background: rgba(16, 185, 129, 0.2); }
+    .hidden-opt { opacity: 0.25; pointer-events: none; text-decoration: line-through; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: right; }
+    th { color: var(--muted); font-size: 0.85rem; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+    }
+    .hidden { display: none; }
+  </style>
 </head>
-<body class="theme-national">
-
-<header class="topbar">
-  <div class="brand-box">
-    <div class="logo-wrap" id="logoContainer">
-      <div class="logo-default" id="defaultLogo">الوليدية</div>
-      <img id="customLogoImg" class="logo-img" style="display:none;" alt="شعار المؤسسة" />
-    </div>
-    <div class="titles">
-      <h1 id="quizTitleDisplay">المسابقة الثقافية والعلمية التفاعلية</h1>
-      <p id="schoolNameDisplay">ثانوية الوليدية الإعدادية — غرفة: <strong id="pinHeaderBadge">----</strong></p>
-    </div>
-  </div>
-
-  <div class="toolbar">
-    <button class="primary" onclick="openModal('qrModal')">📱 ربط أجهزة الفرق (QR)</button>
-    <button onclick="toggleSimulator()">📲 محاكي الهاتف</button>
-    <button onclick="openLeaderboard()">🏆 لوحة المتصدرين</button>
-    <button onclick="openStatsModal()">📊 التقرير والإكسل</button>
-    <button onclick="openQuestionEditor()">➕ إضافة سؤال</button>
-    <button onclick="openImportExportModal()">📥 استيراد / تصدير</button>
-    <button onclick="openSettingsModal()">⚙️ الإعدادات والشعار</button>
-    <button onclick="toggleFullscreen()">⛶ ملء الشاشة</button>
-    <button class="warn" onclick="openPodiumModal()">🏅 التتويج والشهادة</button>
-  </div>
-</header>
-
+<body>
 <div class="container">
-  <div class="rounds-strip">
-    <div class="round-tabs" id="roundTabs"></div>
-    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-      <button onclick="addRound()">+ جولة جديدة</button>
-      <button onclick="advanceTopTeams()">⬆️ تصعيد المتصدرين</button>
-      <button class="danger" onclick="resetCurrentRoundScores()">↺ تصفير نقاط الجولة</button>
+  <header>
+    <div class="brand">
+      <h1>🏆 منصة المسابقات التفاعلية — ثانوية الوليدية الإعدادية</h1>
+      <p>الرابط الرسمي: <strong>https://malki004.github.io/oualidia-quiz/</strong></p>
     </div>
-  </div>
+    <div class="mode-switch">
+      <button class="btn-blue" onclick="switchView('host')">🎛️ لوحة المنشّط ورمز QR</button>
+      <button class="btn-primary" onclick="switchView('player')">📱 دخول الفرق / اللاعبين</button>
+    </div>
+  </header>
 
-  <div class="teams-grid" id="teamsGrid"></div>
-  <div class="domains-grid" id="domainsGrid"></div>
-</div>
+  <!-- HOST VIEW -->
+  <section id="hostView">
+    <div class="grid-2">
+      <div class="card">
+        <h2>🔑 رمز الغرفة ورابط QR المباشر</h2>
+        <p>رمز الغرفة الحالي: <span class="pin-badge" id="hostPinDisplay">59084</span></p>
+        <div style="display:flex; gap:8px; align-items:flex-end;">
+          <div style="flex:1;">
+            <label for="hostPinInput">تغيير رقم الغرفة (PIN)</label>
+            <input id="hostPinInput" type="text" value="59084" />
+          </div>
+          <button class="btn-warn" style="margin-bottom:12px;" onclick="updateRoomPin()">تحديث الرمز</button>
+        </div>
 
-<!-- Question Stage Modal -->
-<div class="modal-backdrop" id="stageModal">
-  <div class="modal">
-    <div class="stage-top">
-      <div>
-        <span class="pill" id="stageDomainPill">محور</span>
-        <span class="pill" id="stageTypePill">نمط</span>
-        <span class="pill" id="stagePointsPill">نقاط</span>
+        <label>رابط الدخول المباشر المضمّن في رمز QR (وليس نصاً خاماً):</label>
+        <div class="link-box" id="qrFullUrlText"></div>
+
+        <div style="text-align:center;">
+          <div id="qrcodeBox"></div>
+        </div>
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn-ghost" onclick="copyQrUrl()">📋 نسخ الرابط</button>
+          <button class="btn-blue" onclick="openPlayerWithCurrentPin()">🚀 فتح واجهة الفريق بهذا الرمز</button>
+        </div>
       </div>
-      <div class="timer-box">
-        <span>⏱️</span>
-        <div class="timer-num" id="timerDisplay">30</div>
-        <button onclick="toggleTimer()" id="timerToggleBtn">إيقاف</button>
-        <button onclick="adjustTimer(10)">+10ث</button>
-        <button onclick="resetTimer()">إعادة</button>
+
+      <div class="card">
+        <h2>📝 إدارة الأسئلة واستيراد Excel</h2>
+        <label for="excelFileInput">استيراد بنك الأسئلة من ملف Excel (.xlsx / .csv)</label>
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="importExcelQuestions(event)" />
+        <small style="color:var(--muted); display:block; margin-bottom:12px;">
+          الأعمدة المدعومة: <code>question</code> (السؤال)، <code>type</code> (<code>mcq</code> أو <code>text</code>)، <code>options</code> (خيارات مفصولة بـ <code>|</code>)، <code>answer</code> (الإجابة الصحيحة)، <code>points</code> (النقط).
+        </small>
+
+        <label for="qText">إضافة سؤال سريع</label>
+        <input id="qText" type="text" placeholder="مثال: ما عاصمة المملكة المغربية؟" />
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+          <div>
+            <label for="qType">نوع السؤال</label>
+            <select id="qType">
+              <option value="mcq">اختيار من متعدد (MCQ)</option>
+              <option value="text">إجابة كتابية</option>
+            </select>
+          </div>
+          <div>
+            <label for="qPoints">النقط</label>
+            <input id="qPoints" type="number" value="10" min="1" />
+          </div>
+        </div>
+        <input id="qOptions" type="text" placeholder="الخيارات (مثال: الرباط|الدار البيضاء|فاس|مراكش)" />
+        <input id="qAnswer" type="text" placeholder="الإجابة الصحيحة (مثال: الرباط)" />
+        <button class="btn-primary" onclick="addQuestion()">➕ إضافة السؤال</button>
       </div>
-      <button class="danger" onclick="closeStageModal()">✕ إغلاق</button>
     </div>
 
-    <div class="supervisor-buzzer-banner" id="stageBuzzerBanner">
-      <span id="stageBuzzerBannerText">🔔 ضغط الجرس!</span>
-      <button type="button" onclick="playBuzzerSound()" style="background:#fff; color:#991b1b; font-weight:800; border:none;">🔊 إعادة الصوت</button>
+    <div class="card">
+      <h3>🎯 التحكم بالسؤال الحالي والفرق المتصلة</h3>
+      <div id="hostQuestionBox" style="margin-bottom:12px;"></div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn-blue" onclick="prevQuestion()">⬅️ السؤال السابق</button>
+        <button class="btn-blue" onclick="nextQuestion()">السؤال التالي ➡️</button>
+        <button class="btn-warn" onclick="resetBuzzer()">🔔 إعادة ضبط الجرس</button>
+        <button class="btn-ghost" onclick="exportScoresExcel()">📥 تصدير النتائج Excel</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>الفريق</th>
+            <th>الحالة / الجرس</th>
+            <th>آخر إجابة</th>
+            <th>النقط</th>
+            <th>إجراءات سريعة</th>
+          </tr>
+        </thead>
+        <tbody id="teamsTableBody"></tbody>
+      </table>
     </div>
-    <div class="stage-question" id="stageQuestionText"></div>
-    <div id="stageImageWrap" style="text-align:center; margin-bottom:12px; display:none;">
-      <img id="stageQuestionImg" style="max-height:220px; border-radius:10px; border:1px solid var(--border);" alt="صورة السؤال" />
+  </section>
+
+  <!-- PLAYER VIEW -->
+  <section id="playerView" class="hidden">
+    <div class="card">
+      <h2>📱 الانضمام إلى المسابقة</h2>
+      <div class="grid-2">
+        <div>
+          <label for="playerPinInput">رمز الغرفة (PIN)</label>
+          <input id="playerPinInput" type="text" placeholder="مثال: 59084" />
+        </div>
+        <div>
+          <label for="playerTeamInput">اسم الفريق</label>
+          <input id="playerTeamInput" type="text" placeholder="مثال: فريق الوليدية / 3APIC-9" />
+        </div>
+      </div>
+      <button class="btn-primary" onclick="joinTeam()">✅ دخول الغرفة وتسجيل الفريق</button>
+      <p id="joinStatus" style="margin-top:10px; color:#34d399;"></p>
     </div>
 
-    <div class="qcm-grid" id="stageQcmGrid"></div>
-
-    <div class="answer-reveal" id="stageAnswerReveal">
-      <strong>الإجابة النموذجية:</strong> <span id="stageAnswerText"></span>
-    </div>
-
-    <div class="live-responses-box">
+    <div id="playerArena" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <strong>📡 التفاعل اللحظي لأجهزة الفرق:</strong>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="success" id="autoGradeBtn" onclick="autoGradeQcm()" style="display:none;">⚡ اعتماد التصحيح الآلي لـ QCM</button>
-          <button onclick="reopenBuzzer()">🔔 إعادة فتح الجرس</button>
-          <button onclick="revealAnswer()">👁️ إظهار الإجابة</button>
+        <div>
+          <h3 id="activeTeamTitle" style="margin:0;"></h3>
+          <span class="status-pill" id="activeRoomPill"></span>
         </div>
-      </div>
-      <div class="resp-chips" id="liveResponsesChips"></div>
-    </div>
-
-    <div>
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <strong>منح النقاط للفرق (اضغط على فريق واحد أو على زر منح الجميع دفعة واحدة):</strong>
-        <button class="warn" id="awardAllTeamsBtn" type="button" onclick="awardPointsToAllTeams()">⚡ منح نقاط السؤال لجميع الفرق دفعة واحدة</button>
-      </div>
-      <div class="award-grid" id="awardTeamsGrid"></div>
-    </div>
-
-    <div style="margin-top:16px; display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-      <button onclick="markQuestionDone()">✓ اعتبار السؤال منجزاً والعودة</button>
-      <button class="primary" onclick="closeStageModal()">حفظ وإغلاق النافذة</button>
-    </div>
-  </div>
-</div>
-
-<!-- QR & Connection Modal -->
-<div class="modal-backdrop" id="qrModal">
-  <div class="modal" style="max-width:680px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="margin:0;">📱 ربط هواتف وألواح الفرق (QR + PIN)</h2>
-      <button onclick="closeModal('qrModal')">✕</button>
-    </div>
-
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:16px; margin-top:14px; align-items:center;">
-      <div style="text-align:center; background:var(--bg-card-2); padding:16px; border-radius:14px;">
-        <canvas id="qrCanvas" width="220" height="220" style="background:#fff; border-radius:10px; padding:8px; max-width:100%;"></canvas>
-        <div style="margin-top:8px; font-size:1.1rem;">رمز الغرفة (PIN): <strong id="roomPinText" style="color:var(--accent-2); letter-spacing:3px;"></strong></div>
-        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px; word-break:break-all; direction:ltr;" id="joinUrlText"></div>
-        <div style="margin-top:8px; display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
-          <button onclick="downloadQrImage()" style="font-size:0.78rem;">⬇️ حفظ صورة QR</button>
-          <button onclick="copyJoinLink()" style="font-size:0.78rem;">📋 نسخ الرابط</button>
-        </div>
+        <div class="pin-badge" id="playerScoreBadge">0 نقطة</div>
       </div>
 
-      <div>
-        <label>رابط الاستضافة أو الشبكة المحلية (لتضمينه في QR):</label>
-        <input type="text" id="customBaseUrlInput" dir="ltr" placeholder="https://example.com/quiz.html" oninput="updateCustomBaseUrl(this.value)" />
-        <small style="color:var(--text-muted); display:block; margin-top:3px;">عند فتح الملف محلياً (file://)، يُولّد QR رمز الغرفة تلقائياً أو الرابط الذي تكتبه أعلاه.</small>
+      <hr style="border-color:var(--border); margin:14px 0;" />
 
-        <label>وضع المزامنة والاتصال:</label>
-        <select id="syncModeSelect" onchange="changeSyncMode(this.value)">
-          <option value="local_bridge">شبكة محلية / نفس المتصفح والمحاكي (بدون إنترنت)</option>
-          <option value="firebase">مزامنة سحابية فورية (Firebase Realtime)</option>
-        </select>
+      <button class="buzzer-btn" onclick="triggerBuzzer()">🔔 اضغط الجرس الآن!</button>
+      <p id="buzzerStatus" style="text-align:center; margin-top:8px; color:var(--warn); font-weight:600;"></p>
 
-        <div id="firebaseConfigBox" style="display:none; margin-top:8px;">
-          <label>رابط قاعدة بيانات Firebase (Database URL):</label>
-          <input type="text" id="firebaseUrlInput" dir="ltr" value="https://oualidia-quiz-b3d8b-default-rtdb.europe-west1.firebasedatabase.app/" title="https://oualidia-quiz-b3d8b-default-rtdb.europe-west1.firebasedatabase.app/" placeholder="https://oualidia-quiz-b3d8b-default-rtdb.europe-west1.firebasedatabase.app/" oninput="state.firebaseUrl = this.value.trim(); saveState();" onchange="saveFirebaseConfig()" />
-          <small style="color:var(--text-muted);">يتيح ربط هواتف متعددة عبر الإنترنت أو 4G في اللحظة نفسها.</small>
-        </div>
-
-        <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
-          <button class="primary" onclick="toggleSimulator(); closeModal('qrModal');">📲 فتح / إغلاق محاكي هاتف الفريق للتجربة</button>
-          <button onclick="regeneratePin()">🔄 توليد رمز غرفة (PIN) جديد</button>
-        </div>
+      <div class="lifelines">
+        <button id="btnDoublePts" class="btn-warn" onclick="useDoublePoints()">⚡ مضاعفة النقط (x2)</button>
+        <button id="btnFiftyFifty" class="btn-ghost" onclick="useFiftyFifty()">✂️ سحب خيارين (50/50)</button>
       </div>
-    </div>
 
-    <h3 style="margin-top:18px; margin-bottom:6px;">الأجهزة والفرق المرتبطة (إعادة الاتصال التلقائي مفعّل):</h3>
-    <div id="connectedDevicesList" class="resp-chips"></div>
-  </div>
+      <div id="playerQuestionArea" style="margin-top:14px;"></div>
+    </div>
+  </section>
 </div>
-
-<!-- Question Editor Modal -->
-<div class="modal-backdrop" id="questionModal">
-  <div class="modal" style="max-width:640px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="margin:0;" id="qModalTitle">إضافة سؤال جديد</h2>
-      <button onclick="closeModal('questionModal')">✕</button>
-    </div>
-    <input type="hidden" id="editQId" />
-    <label>المحور:</label>
-    <select id="qDomainSelect"></select>
-
-    <label>نمط السؤال:</label>
-    <select id="qTypeSelect" onchange="toggleQcmFields()">
-      <option value="qcm">اختيار من متعدد (QCM - تصحيح آلي)</option>
-      <option value="open">إجابة مكتوبة قصيرة (مفتوح)</option>
-      <option value="buzzer">جرس السرعة (Buzzer - شفوي سريع)</option>
-    </select>
-
-    <label>نص السؤال:</label>
-    <textarea id="qTextInput" rows="3" placeholder="اكتب نص السؤال بوضوح..."></textarea>
-
-    <div id="qcmFieldsWrap">
-      <label>الخيارات الأربعة (افصل بينها أو اكتب كل خيار في حقل):</label>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <input type="text" id="opt0" placeholder="الخيار الأول (أ)" />
-        <input type="text" id="opt1" placeholder="الخيار الثاني (ب)" />
-        <input type="text" id="opt2" placeholder="الخيار الثالث (ج)" />
-        <input type="text" id="opt3" placeholder="الخيار الرابع (د)" />
-      </div>
-      <label>الإجابة الصحيحة (يجب أن تطابق أحد الخيارات أعلاه):</label>
-      <input type="text" id="qCorrectOptInput" placeholder="مثال: 1975" />
-    </div>
-
-    <div id="openAnswerWrap" style="display:none;">
-      <label>الإجابة النموذجية / المرجعية:</label>
-      <input type="text" id="qAnswerInput" placeholder="الإجابة الصحيحة للعرض عند الكشف..." />
-    </div>
-
-    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-      <div>
-        <label>قيمة النقاط:</label>
-        <select id="qPointsSelect">
-          <option value="1">1 نقطة</option>
-          <option value="2" selected>2 نقطتان</option>
-          <option value="3">3 نقاط</option>
-        </select>
-      </div>
-      <div>
-        <label>المدة الزمنية (ثانية):</label>
-        <input type="number" id="qTimeInput" value="30" min="5" max="300" />
-      </div>
-    </div>
-
-    <label>صورة مرفقة بالسؤال (اختياري):</label>
-    <input type="file" accept="image/*" onchange="handleQuestionImageUpload(this)" />
-    <input type="hidden" id="qImageData" />
-
-    <div style="margin-top:16px; display:flex; gap:10px; justify-content:flex-end;">
-      <button onclick="closeModal('questionModal')">إلغاء</button>
-      <button class="primary" onclick="saveQuestion()">💾 حفظ السؤال</button>
-    </div>
-  </div>
-</div>
-
-<!-- Settings & Logo Modal -->
-<div class="modal-backdrop" id="settingsModal">
-  <div class="modal" style="max-width:660px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="margin:0;">⚙️ إعدادات المسابقة، الشعار، والمحاور</h2>
-      <button onclick="closeModal('settingsModal')">✕</button>
-    </div>
-
-    <label>عنوان المسابقة:</label>
-    <input type="text" id="setQuizTitle" />
-
-    <label>اسم المؤسسة التعليمية:</label>
-    <input type="text" id="setSchoolName" />
-
-    <label>السمة اللونية (الثيم):</label>
-    <select id="setTheme">
-      <option value="theme-national">ثيم وطني أخضر وذهبي</option>
-      <option value="theme-science">ثيم علمي أزرق</option>
-      <option value="theme-literary">ثيم أدبي ذهبي دافئ</option>
-      <option value="theme-night">وضع ليلي مريح للداتاشو</option>
-      <option value="">ثيم قياسي حديث</option>
-    </select>
-
-    <label>إدارة الشعار في الشريط العلوي:</label>
-    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-      <input type="file" id="logoFileInput" accept="image/*" style="max-width:260px;" onchange="handleLogoUpload(this)" />
-      <button onclick="resetLogo()">استعادة الافتراضي</button>
-      <button onclick="toggleLogoVisibility()">إظهار / إخفاء الشعار</button>
-    </div>
-
-    <label>أسماء المحاور (مفصولة بفاصلة):</label>
-    <input type="text" id="setDomains" placeholder="الثقافة والذاكرة الوطنية, العلوم والبيئة البحرية, اللغة والأدب والرياضيات" />
-
-    <label>أسماء الفرق (مفصولة بفاصلة):</label>
-    <input type="text" id="setTeams" placeholder="فريق المسيرة, فريق الأمل, فريق التحدي, فريق النجاح" />
-
-    <label>تفعيل واجهة المتسابق عند الدخول عبر الرابط/QR (يتحكم به المشرف من المنصة):</label>
-    <select id="setContestantModeEnabled">
-      <option value="true">مفعّل — المتسابق يرى واجهة الإجابة والجرس فقط</option>
-      <option value="false">معطّل — عرض المنصة الكاملة للجميع</option>
-    </select>
-
-    <div style="margin-top:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-      <button class="danger" onclick="fullResetAll()">🗑️ إعادة ضبط شاملة للنظام</button>
-      <button class="primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
-    </div>
-  </div>
-</div>
-
-<!-- Import / Export Modal -->
-<div class="modal-backdrop" id="ioModal">
-  <div class="modal" style="max-width:720px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="margin:0;">📥 استيراد وتصدير الأسئلة والبيانات (Excel / CSV / JSON)</h2>
-      <button onclick="closeModal('ioModal')">✕</button>
-    </div>
-
-    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;">
-      <button class="success" onclick="exportQuestionsExcel()">📊 تصدير الأسئلة إلى Excel (.xls)</button>
-      <button onclick="downloadExcelTemplate()">📄 تحميل نموذج إكسل فارغ</button>
-      <button onclick="exportStateJson()">💾 تصدير نسخة JSON كاملة</button>
-      <label class="btn" style="margin:0; cursor:pointer;">
-        📂 استيراد ملف (.xls / .csv / .json)
-        <input type="file" accept=".xls,.xlsx,.csv,.json,.txt" style="display:none;" onchange="handleImportFile(this)" />
-      </label>
-    </div>
-
-    <label>أو الصق صفوفاً مباشرة من Excel / CSV (الصيغة: المحور | النوع qcm/open/buzzer | السؤال | الإجابة | النقاط | خيار1 | خيار2 | خيار3 | خيار4):</label>
-    <textarea id="bulkPasteArea" rows="6" placeholder="الثقافة والذاكرة الوطنية	qcm	في أي سنة انطلقت المسيرة الخضراء؟	1975	2	1973	1975	1979	1956"></textarea>
-
-    <div style="margin-top:10px; display:flex; gap:8px; justify-content:flex-end;">
-      <button onclick="importPastedRows(false)">➕ إضافة للأسئلة الحالية</button>
-      <button class="primary" onclick="importPastedRows(true)">🔄 استبدال الأسئلة الحالية</button>
-    </div>
-  </div>
-</div>
-
-<!-- Stats & Excel Report Modal -->
-<div class="modal-backdrop" id="statsModal">
-  <div class="modal" style="max-width:780px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="margin:0;">📊 التقرير الإحصائي وتصدير النتائج إلى إكسل</h2>
-      <button onclick="closeModal('statsModal')">✕</button>
-    </div>
-    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-      <button class="success" onclick="exportResultsExcel()">📊 تصدير النتائج إلى Excel (.xls)</button>
-      <button onclick="printSection('statsTableWrap')">🖨️ طباعة التقرير</button>
-    </div>
-    <div id="statsTableWrap" style="margin-top:12px;"></div>
-  </div>
-</div>
-
-<!-- Leaderboard Modal -->
-<div class="modal-backdrop" id="leaderboardModal">
-  <div class="modal" style="max-width:680px;">
-    <div style="display:flex; justify-content:space-between; align-items:center;">
-      <h2 style="margin:0;">🏆 لوحة المتصدرين التفاعلية</h2>
-      <button onclick="closeModal('leaderboardModal')">✕</button>
-    </div>
-    <div id="leaderboardBody" style="margin-top:14px;"></div>
-  </div>
-</div>
-
-<!-- Podium & Certificate Modal -->
-<div class="modal-backdrop" id="podiumModal">
-  <div class="modal" style="max-width:760px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <h2 style="margin:0;">🏅 منصة التتويج والشهادة التقديرية</h2>
-      <div style="display:flex; gap:8px;">
-        <button class="primary" onclick="printSection('printArea')">🖨️ طباعة الشهادة</button>
-        <button onclick="closeModal('podiumModal')">✕</button>
-      </div>
-    </div>
-
-    <label>أسماء التلاميذ أعضاء الفريق الفائز (قابلة للتعديل قبل الطباعة):</label>
-    <input type="text" id="certMembersInput" placeholder="اكتب أسماء أعضاء الفريق المتوج..." oninput="renderCertificate()" />
-
-    <div id="printArea" style="margin-top:16px;">
-      <div class="cert-box" id="certificateCard"></div>
-    </div>
-  </div>
-</div>
-
-<!-- Phone Simulator -->
-<div class="sim-panel" id="simPanel">
-  <div class="sim-head">
-    <span>📲 محاكي هاتف الفريق (تجربة مباشرة)</span>
-    <button style="padding:3px 8px;" onclick="toggleSimulator()">✕</button>
-  </div>
-  <div class="sim-body" id="simBody"></div>
-</div>
-
-
-<!-- Contestant Simplified View (Auto-activated on ?join=PIN or ?role=contestant) -->
-<div class="contestant-shell" id="contestantShell">
-  <div class="contestant-card">
-    <div class="contestant-header">
-      <div>
-        <div style="font-weight:800; font-size:1.05rem;" id="cSchoolTitle">ثانوية الوليدية الإعدادية</div>
-        <div style="font-size:0.8rem; color:var(--text-muted);">غرفة: <strong id="cPinBadge">----</strong> · <span id="cSyncStatus">🟢 متصل</span> · <span style="opacity:0.75;">v7.22-fast</span></div>
-      </div>
-      <span class="pill" style="font-size:0.72rem;">واجهة المتسابق</span>
-    </div>
-
-    <div id="cTeamSelectBox">
-      <label style="margin-top:0;">اكتب اسم فريقك بعد مسح QR:</label>
-      <div style="display:flex; gap:8px; margin-top:6px;">
-        <input type="text" id="cCustomTeamInput" placeholder="اكتب اسم فريقك هنا..." />
-        <button class="primary" type="button" onclick="registerContestantTeamName()" style="white-space:nowrap;">تأكيد الاسم</button>
-      </div>
-      <div style="margin-top:10px; font-size:0.9rem; color:var(--accent-2); font-weight:700;" id="cTeamScoreBox"></div>
-    </div>
-
-    <hr style="border:0; border-top:1px solid var(--border); margin:14px 0;" />
-
-    <div id="cStageArea"></div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = "oualidia_live_quiz_v1";
+  const BASE_PLATFORM_URL = "https://malki004.github.io/oualidia-quiz/";
+  const STORAGE_KEY = "oualidia_quiz_state_v1";
 
-const DEFAULT_QUESTIONS = [
-  { id: "q1", domain: "الثقافة والذاكرة الوطنية", type: "qcm", text: "في أي سنة انطلقت المسيرة الخضراء المظفرة؟", options: ["1973", "1975", "1979", "1956"], answer: "1975", points: 2, time: 25, done: false },
-  { id: "q2", domain: "الثقافة والذاكرة الوطنية", type: "buzzer", text: "ما المدينة المغربية الساحلية التي تشتهر ببحيرتها الطبيعية وشواطئها الخلابة وتقع بين الجديدة وآسفي؟", options: [], answer: "الوليدية", points: 2, time: 20, done: false },
-  { id: "q3", domain: "الثقافة والذاكرة الوطنية", type: "open", text: "اذكر اسم النشيد الوطني المغربي.", options: [], answer: "تحية العلم", points: 1, time: 25, done: false },
-
-  { id: "q4", domain: "العلوم والبيئة البحرية", type: "qcm", text: "ما الغاز الذي تطرحه النباتات الخضراء أثناء عملية التركيب الضوئي؟", options: ["ثنائي الأكسجين", "ثنائي أكسيد الكربون", "الآزوت", "الهيدروجين"], answer: "ثنائي الأكسجين", points: 2, time: 25, done: false },
-  { id: "q5", domain: "العلوم والبيئة البحرية", type: "buzzer", text: "ما الظاهرة الطبيعية التي تسبب ارتفاع وانخفاض مستوى مياه البحر بشكل دوري بفعل جاذبية القمر والشمس؟", options: [], answer: "المد والجزر", points: 3, time: 25, done: false },
-  { id: "q6", domain: "العلوم والبيئة البحرية", type: "open", text: "ما اسم الكوكب الأقرب إلى الشمس في المجموعة الشمسية؟", options: [], answer: "عطارد", points: 2, time: 20, done: false },
-
-  { id: "q7", domain: "اللغة والأدب والرياضيات الذهنية", type: "qcm", text: "ما إعراب كلمة «التلاميذُ» في جملة: «اجتهدَ التلاميذُ في المسابقة»؟", options: ["مفعول به منصوب", "فاعل مرفوع وعلامة رفعه الضمة", "اسم مجرور", "مبتدأ مرفوع"], answer: "فاعل مرفوع وعلامة رفعه الضمة", points: 2, time: 30, done: false },
-  { id: "q8", domain: "اللغة والأدب والرياضيات الذهنية", type: "buzzer", text: "ما ناتج ضرب 12 × 8 ؟", options: [], answer: "96", points: 1, time: 20, done: false },
-  { id: "q9", domain: "اللغة والأدب والرياضيات الذهنية", type: "open", text: "اكتب ضد كلمة «التواضع» في كلمة واحدة.", options: [], answer: "التكبر", points: 3, time: 25, done: false }
-];
-
-function createDefaultState() {
-  const teamNames = ["فريق المسيرة", "فريق الأمل", "فريق التحدي", "فريق النجاح"];
-  return {
-    pin: String(Math.floor(10000 + Math.random() * 90000)),
-    title: "المسابقة الثقافية والعلمية التفاعلية",
-    school: "ثانوية الوليدية الإعدادية",
-    theme: "theme-national",
-    logoData: "",
-    logoVisible: true,
-    syncMode: "firebase",
-    firebaseUrl: "https://oualidia-quiz-b3d8b-default-rtdb.europe-west1.firebasedatabase.app/",
-    currentRound: 0,
-    rounds: ["الجولة التمهيدية", "نصف النهائي", "النهائي"],
-    qualifiedTeams: [],
-    domains: ["الثقافة والذاكرة الوطنية", "العلوم والبيئة البحرية", "اللغة والأدب والرياضيات الذهنية"],
-    questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
-    teams: teamNames.map((name, idx) => ({
-      id: "t_" + (idx + 1),
-      name,
-      score: 0,
-      roundScores: [0, 0, 0],
-      domainHits: {},
-      jokers: { double: false, fifty: false, audience: false },
-      armedDouble: false,
-      connected: true,
-      lastFeedback: ""
-    })),
-    activeQuestionId: null,
-    stageSessionId: null,
-    questionOpen: false,
-    timeExpired: false,
-    openAnswersRevealed: false,
-    questionStartTime: null,
-    buzzerLockedBy: null,
-    buzzerPressedAt: null,
-    responses: {},
-    awardedQuestionTeams: {},
-    certMembers: "تلاميذ وتلميذات ثانوية الوليدية الإعدادية",
-    contestantModeEnabled: true,
-    updatedAt: Date.now()
+  const defaultState = {
+    pin: "59084",
+    currentQIndex: 0,
+    buzzerWinner: null,
+    questions: [
+      {
+        text: "أين تقع مدينة الوليدية الساحلية في المغرب؟",
+        type: "mcq",
+        options: ["جهة الدار البيضاء - سطات", "جهة طنجة - تطوان - الحسيمة", "جهة سوس - ماسة", "جهة الشرق"],
+        answer: "جهة الدار البيضاء - سطات",
+        points: 10
+      },
+      {
+        text: "ما اسم الظاهرة الطبيعية التي تشتهر بها بحيرة الوليدية؟",
+        type: "text",
+        options: [],
+        answer: "المد والجزر",
+        points: 15
+      }
+    ],
+    teams: [
+      { name: "فريق البرعمات", score: 10, answer: "", doubleNext: false, usedDouble: false, usedFifty: false }
+    ]
   };
-}
 
-let state = loadState();
-let timerInterval = null;
-let timeLeft = 30;
-let timerRunning = false;
-let simTeamId = null;
-const channel = ("BroadcastChannel" in window) ? new BroadcastChannel("oualidia_quiz_channel") : null;
-
-function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      return { ...createDefaultState(), ...parsed };
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+    } catch {
+      return structuredClone(defaultState);
     }
-  } catch (e) {}
-  return createDefaultState();
-}
+  }
 
-let _firebasePushTimer = null;
-let _storageSaveTimer = null;
-let _pendingStateSave = false;
-let _pendingBroadcast = false;
+  let state = loadState();
+  let currentPlayerTeam = null;
+  let hiddenOptionIndices = [];
 
-function persistLocalNow() {
-  try {
+  function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (e) {}
-}
-
-function flushFirebaseSync() {
-  clearTimeout(_firebasePushTimer);
-  _firebasePushTimer = null;
-  if (_pendingStateSave) {
-    _pendingStateSave = false;
-    persistLocalNow();
-  }
-  if (getEffectiveFirebaseUrl() && (state.syncMode === "firebase" || !state.syncMode)) {
-    syncToFirebase();
-  }
-}
-
-function saveState(broadcast = true, immediateNetwork = false) {
-  stampStateChange();
-  _pendingStateSave = true;
-  if (broadcast) _pendingBroadcast = true;
-
-  if (immediateNetwork) {
-    clearTimeout(_storageSaveTimer);
-    _storageSaveTimer = null;
-    _pendingStateSave = false;
-    persistLocalNow();
-    if (broadcast && channel) {
-      channel.postMessage({ type: "STATE_UPDATE", state });
-    }
-    flushFirebaseSync();
-    return;
-  }
-
-  // Defer heavy JSON.stringify + network sync off the immediate button-click handler
-  if (!_storageSaveTimer) {
-    _storageSaveTimer = setTimeout(() => {
-      _storageSaveTimer = null;
-      if (_pendingStateSave) {
-        _pendingStateSave = false;
-        persistLocalNow();
-      }
-      if (_pendingBroadcast) {
-        _pendingBroadcast = false;
-        if (channel) channel.postMessage({ type: "STATE_UPDATE", state });
-        if (getEffectiveFirebaseUrl() && (state.syncMode === "firebase" || !state.syncMode)) {
-          clearTimeout(_firebasePushTimer);
-          _firebasePushTimer = setTimeout(() => {
-            _firebasePushTimer = null;
-            syncToFirebase();
-          }, 45);
-        }
-      }
-    }, 16);
-  }
-}
-
-const DEFAULT_FIREBASE_URL = "https://oualidia-quiz-b3d8b-default-rtdb.europe-west1.firebasedatabase.app/";
-function getEffectiveFirebaseUrl() {
-  return (state.firebaseUrl && state.firebaseUrl.trim()) || DEFAULT_FIREBASE_URL;
-}
-async function syncToFirebase() {
-  if (!getEffectiveFirebaseUrl()) return;
-  const base = getEffectiveFirebaseUrl().replace(/\/+$/, "");
-  try {
-    await fetch(`${base}/quiz_rooms/${state.pin}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(state)
-    });
-  } catch (e) {}
-}
-
-function showToast(msg) {
-  const el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
-}
-
-let sharedAudioCtx = null;
-function getAudioCtx() {
-  const Ctx = window.AudioContext || window.webkitAudioContext;
-  if (!Ctx) return null;
-  if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
-  if (sharedAudioCtx.state === "suspended") {
-    sharedAudioCtx.resume().catch(() => {});
-  }
-  return sharedAudioCtx;
-}
-document.addEventListener("pointerdown", () => {
-  getAudioCtx();
-}, { passive: true });
-
-function playBuzzerSound() {
-  // Audio disabled by supervisor preference; direct instant display is used instead
-}
-
-let lastAlertedBuzzerKey = "";
-function triggerSupervisorBuzzerAlert(teamId, timeSec = null) {
-  if (!teamId || isContestantView) return;
-  const qKey = state.activeQuestionId || state.stageSessionId || "";
-  const alertKey = `${qKey}_${teamId}_${timeSec ?? ""}`;
-  if (lastAlertedBuzzerKey === alertKey) return;
-  lastAlertedBuzzerKey = alertKey;
-
-  const team = state.teams.find(t => t.id === teamId);
-  const tName = resolveTeamDisplayName(teamId, team?.name || "");
-  const secStr = (timeSec !== null && timeSec !== undefined) ? ` (${timeSec} ثانية)` : "";
-
-  const banner = document.getElementById("stageBuzzerBanner");
-  const bannerText = document.getElementById("stageBuzzerBannerText");
-  if (banner && bannerText) {
-    bannerText.textContent = `⚡ الأسرع ضغطاً: ${tName}${secStr}`;
-    banner.classList.add("show");
-  }
-
-  if (document.getElementById("stageModal")?.classList.contains("open")) {
-    renderStageLive();
-  }
-}
-
-function playTone(freq = 660, duration = 0.14, type = "sine") {
-  try {
-    const ctx = getAudioCtx();
-    if (!ctx) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.1, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + duration);
-  } catch (e) {}
-}
-
-let _lastRenderedHeaderSig = "";
-function renderAll() {
-  const headerSig = `${state.theme || ""}|${state.title}|${state.school}|${state.pin}|${state.logoVisible}|${state.logoData ? "img" : "def"}`;
-  if (headerSig !== _lastRenderedHeaderSig) {
-    _lastRenderedHeaderSig = headerSig;
-    document.body.className = state.theme || "";
-    document.getElementById("quizTitleDisplay").textContent = state.title;
-    document.getElementById("schoolNameDisplay").innerHTML = `${escapeHtml(state.school)} — غرفة: <strong id="pinHeaderBadge">${escapeHtml(state.pin)}</strong>`;
-
-    const imgEl = document.getElementById("customLogoImg");
-    const defEl = document.getElementById("defaultLogo");
-    const logoWrap = document.getElementById("logoContainer");
-    logoWrap.style.display = state.logoVisible ? "flex" : "none";
-    if (state.logoData) {
-      if (imgEl.getAttribute("src") !== state.logoData) imgEl.src = state.logoData;
-      imgEl.style.display = "block";
-      defEl.style.display = "none";
-    } else {
-      imgEl.style.display = "none";
-      defEl.style.display = "flex";
-    }
-  }
-
-  renderRounds();
-  renderTeams();
-  renderDomains();
-  if (document.getElementById("qrModal")?.classList.contains("open")) {
-    renderQrModal();
-  }
-  if (document.getElementById("stageModal")?.classList.contains("open")) {
-    renderStageLive();
-  }
-}
-
-function renderRounds() {
-  const wrap = document.getElementById("roundTabs");
-  if (!wrap) return;
-  wrap.innerHTML = "";
-  const frag = document.createDocumentFragment();
-  state.rounds.forEach((r, idx) => {
-    const btn = document.createElement("button");
-    btn.className = "round-tab" + (idx === state.currentRound ? " active" : "");
-    btn.textContent = r;
-    btn.onclick = () => {
-      state.currentRound = idx;
-      saveState();
-      renderAll();
-    };
-    frag.appendChild(btn);
-  });
-  wrap.appendChild(frag);
-}
-
-function renderTeams() {
-  const grid = document.getElementById("teamsGrid");
-  if (!grid) return;
-  const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-  const topScore = sorted[0] ? sorted[0].score : 0;
-  const rankMap = new Map(sorted.map((t, idx) => [t.id, idx + 1]));
-
-  const frag = document.createDocumentFragment();
-  state.teams.forEach((team) => {
-    const rank = rankMap.get(team.id) || 1;
-    const isLeader = team.score === topScore && topScore > 0;
-    const isBuzzed = state.buzzerLockedBy === team.id;
-
-    const card = document.createElement("div");
-    card.className = "team-card" + (isLeader ? " leader" : "") + (isBuzzed ? " buzzed" : "");
-    card.innerHTML = `
-      <div class="team-header">
-        <div class="team-name">${isBuzzed ? "🔔 " : ""}${escapeHtml(team.name)}</div>
-        <div style="display:flex; align-items:center; gap:4px;">
-          <button type="button" onclick="quickRenameTeam('${team.id}')" title="تعديل اسم الفريق" style="padding:2px 6px; font-size:0.72rem;">✏️</button>
-          <button type="button" onclick="quickDeleteTeam('${team.id}')" title="حذف الفريق" style="padding:2px 6px; font-size:0.72rem;">🗑️</button>
-          <span class="rank-badge">#${rank} ${team.connected ? "🟢" : "⚪"}</span>
-        </div>
-      </div>
-      <div class="team-score" style="cursor:pointer;" title="اضغط لإضافة +1 نقطة سريعاً" data-quick-score="${team.id}" data-delta="1">${team.score} <span style="font-size:0.85rem; font-weight:500;">نقطة</span></div>
-      <div class="team-meta">${escapeHtml(team.lastFeedback || (state.qualifiedTeams.includes(team.id) ? "⭐ متأهل للجولة التالية" : "جاهز للمنافسة"))}</div>
-      <div class="jokers-row">
-        <button class="joker-btn ${team.jokers.double ? "used" : ""} ${team.armedDouble ? "armed" : ""}" onclick="toggleDoubleJoker('${team.id}')" title="مضاعفة نقاط السؤال الحالي ×2">⚡ ×2</button>
-        <button class="joker-btn ${team.jokers.fifty ? "used" : ""}" onclick="useFiftyJoker('${team.id}')" title="حذف إجابتين في QCM">✂️ 50/50</button>
-        <button class="joker-btn ${team.jokers.audience ? "used" : ""}" onclick="useAudienceJoker('${team.id}')" title="إضافة 15 ثانية للجمهور">👥 +15ث</button>
-      </div>
-      <div class="score-controls">
-        <button type="button" class="success" data-quick-score="${team.id}" data-delta="1">+1</button>
-        <button type="button" class="success" data-quick-score="${team.id}" data-delta="2">+2</button>
-        <button type="button" class="danger" data-quick-score="${team.id}" data-delta="-1">-1</button>
-      </div>
-    `;
-    frag.appendChild(card);
-  });
-  grid.innerHTML = "";
-  grid.appendChild(frag);
-}
-
-function renderDomains() {
-  const grid = document.getElementById("domainsGrid");
-  if (!grid) return;
-
-  const byDomain = new Map();
-  for (const dom of state.domains) byDomain.set(dom, []);
-  for (const q of state.questions) {
-    if (!byDomain.has(q.domain)) byDomain.set(q.domain, []);
-    byDomain.get(q.domain).push(q);
-  }
-
-  const typeLabel = (t) => t === "qcm" ? "QCM" : t === "buzzer" ? "🔔 جرس" : "✍️ مكتوب";
-  const frag = document.createDocumentFragment();
-
-  state.domains.forEach((dom) => {
-    const qs = byDomain.get(dom) || [];
-    const card = document.createElement("div");
-    card.className = "domain-card";
-    card.innerHTML = `
-      <div class="domain-title">
-        <span>${escapeHtml(dom)}</span>
-        <span class="pill">${qs.length} أسئلة</span>
-      </div>
-      <div class="q-list">
-        ${qs.map((q, i) => `
-          <div class="q-item ${q.done ? "done" : ""}">
-            <div style="flex:1;">
-              <div class="q-text"><strong>${i + 1}.</strong> ${escapeHtml(sanitizeExcelCell(q.text))}</div>
-              <div class="q-badges">
-                <span class="pill">${typeLabel(q.type)}</span>
-                <span class="pill">${q.points} ن</span>
-                <span class="pill">${q.time}ث</span>
-                ${q.done ? '<span class="pill" style="background:rgba(16,185,129,0.25);">منجز ✓</span>' : ""}
-              </div>
-            </div>
-            <div style="display:flex; flex-direction:column; gap:5px;">
-              <button type="button" class="primary" data-stage-open="${q.id}">عرض</button>
-              <button type="button" data-q-edit="${q.id}" style="padding:4px 8px; font-size:0.75rem;">تعديل</button>
-            </div>
-          </div>
-        `).join("") || '<div style="color:var(--text-muted); font-size:0.85rem;">لا توجد أسئلة في هذا المحور بعد.</div>'}
-      </div>
-    `;
-    frag.appendChild(card);
-  });
-  grid.innerHTML = "";
-  grid.appendChild(frag);
-}
-
-function quickRenameTeam(teamId) {
-  const team = state.teams.find(t => t.id === teamId);
-  if (!team) return;
-  const proposed = prompt("اكتب الاسم الجديد للفريق:", team.name);
-  if (proposed === null) return;
-  const cleaned = proposed.trim().replace(/\s+/g, " ");
-  if (!cleaned) {
-    showToast("لا يمكن أن يكون اسم الفريق فارغاً");
-    return;
-  }
-  if (isDuplicateTeamName(cleaned, team.id)) {
-    showToast("هذا الاسم مستعمل بالفعل من طرف فريق آخر");
-    return;
-  }
-  team.name = cleaned;
-  team.lastFeedback = "تم تحديث الاسم إلى: " + cleaned;
-  saveState(true, true);
-  renderAll();
-  showToast("تم تعديل اسم الفريق بنجاح");
-}
-
-function quickDeleteTeam(teamId) {
-  const team = state.teams.find(t => t.id === teamId);
-  if (!team) return;
-  if (!confirm(`هل تريد حذف الفريق «${team.name}» من القائمة؟`)) return;
-  state.teams = state.teams.filter(t => t.id !== teamId);
-  state.qualifiedTeams = (state.qualifiedTeams || []).filter(id => id !== teamId);
-  if (state.responses && state.responses[teamId]) {
-    delete state.responses[teamId];
-  }
-  if (state.buzzerLockedBy === teamId) {
-    state.buzzerLockedBy = null;
-    state.buzzerPressedAt = null;
-  }
-  if (simTeamId === teamId) {
-    simTeamId = state.teams[0] ? state.teams[0].id : null;
-  }
-  if (getEffectiveFirebaseUrl() && state.pin) {
-    const base = getEffectiveFirebaseUrl().replace(/\/+$/, "");
-    fetch(`${base}/quiz_rooms/${state.pin}/responses/${encodeURIComponent(teamId)}.json`, { method: "DELETE" }).catch(() => {});
-  }
-  saveState(true, true);
-  renderAll();
-  showToast("تم حذف الفريق");
-}
-
-function hasQuestionPointsAwarded(teamId, questionId) {
-  if (!questionId) return false;
-  if (!state.awardedQuestionTeams || typeof state.awardedQuestionTeams !== "object") {
-    state.awardedQuestionTeams = {};
-  }
-  const list = state.awardedQuestionTeams[questionId];
-  return Array.isArray(list) && list.includes(teamId);
-}
-
-function markQuestionPointsAwarded(teamId, questionId) {
-  if (!questionId || !teamId) return;
-  if (!state.awardedQuestionTeams || typeof state.awardedQuestionTeams !== "object") {
-    state.awardedQuestionTeams = {};
-  }
-  if (!Array.isArray(state.awardedQuestionTeams[questionId])) {
-    state.awardedQuestionTeams[questionId] = [];
-  }
-  if (!state.awardedQuestionTeams[questionId].includes(teamId)) {
-    state.awardedQuestionTeams[questionId].push(teamId);
-  }
-}
-
-function awardQuestionPointsToTeam(teamId, questionId = null) {
-  const qId = questionId || state.activeQuestionId;
-  const q = state.questions.find(item => item.id === qId);
-  const team = state.teams.find(t => t.id === teamId);
-  if (!q || !team) return false;
-
-  if (hasQuestionPointsAwarded(team.id, q.id)) {
-    showToast(`تم منح نقاط هذا السؤال مسبقاً لـ ${team.name}`);
-    return false;
-  }
-
-  const basePts = Number(q.points) || 0;
-  let awardedPts = basePts;
-  if (awardedPts > 0 && team.armedDouble) {
-    awardedPts = basePts * 2;
-    team.armedDouble = false;
-    team.jokers.double = true;
-  }
-
-  team.score = Math.max(0, (Number(team.score) || 0) + awardedPts);
-  if (awardedPts > 0 && q.domain) {
-    if (!team.domainHits || typeof team.domainHits !== "object") team.domainHits = {};
-    team.domainHits[q.domain] = (Number(team.domainHits[q.domain]) || 0) + 1;
-  }
-  if (state.responses && state.responses[team.id]) {
-    state.responses[team.id].graded = true;
-    state.responses[team.id].awarded = true;
-  }
-  markQuestionPointsAwarded(team.id, q.id);
-  team.lastFeedback = `تم منح ${awardedPts} نقطة للسؤال`;
-  if (awardedPts > 0) playTone(880, 0.14, "triangle");
-  return true;
-}
-
-function awardPointsToAllTeams() {
-  const q = state.questions.find(item => item.id === state.activeQuestionId);
-  if (!q || !state.teams || !state.teams.length) return;
-
-  let awardedCount = 0;
-  state.teams.forEach(t => {
-    if (awardQuestionPointsToTeam(t.id, q.id)) {
-      awardedCount++;
-    }
-  });
-
-  saveState(true);
-  renderAll();
-  if (document.getElementById("stageModal").classList.contains("open")) {
-    renderStageLive();
-  }
-  if (awardedCount > 0) {
-    showToast(`تم منح نقاط السؤال (${q.points} ن) لـ ${awardedCount} فريق مرة واحدة`);
-  } else {
-    showToast("تم منح نقاط هذا السؤال مسبقاً لجميع الفرق");
-  }
-}
-
-function adjustScore(teamId, delta, domainName = null, shouldRender = true) {
-  const team = state.teams.find(t => t.id === teamId);
-  if (!team) return;
-  const currentScore = Number(team.score) || 0;
-  const actualDelta = Number(delta) || 0;
-  team.score = Math.max(0, currentScore + actualDelta);
-  if (actualDelta > 0 && domainName) {
-    if (!team.domainHits || typeof team.domainHits !== "object") team.domainHits = {};
-    team.domainHits[domainName] = (Number(team.domainHits[domainName]) || 0) + 1;
-  }
-  team.lastFeedback = actualDelta > 0 ? `تعديل: +${actualDelta} نقطة` : `تعديل: ${actualDelta} نقطة`;
-  if (actualDelta > 0) playTone(880, 0.12, "triangle");
-  saveState(true);
-  if (shouldRender) {
-    renderTeams();
-    if (document.getElementById("qrModal")?.classList.contains("open")) {
-      renderQrModal();
-    }
-  }
-}
-
-function toggleDoubleJoker(teamId) {
-  const team = state.teams.find(t => t.id === teamId);
-  if (!team || team.jokers.double) return;
-  team.armedDouble = !team.armedDouble;
-  showToast(team.armedDouble ? `تم تفعيل ×2 لـ ${team.name} للسؤال القادم` : `تم إلغاء ×2 لـ ${team.name}`);
-  saveState();
-  renderTeams();
-}
-
-function useFiftyJoker(teamId) {
-  const team = state.teams.find(t => t.id === teamId);
-  if (!team || team.jokers?.fifty) return;
-  if (!team.jokers) team.jokers = {};
-  team.jokers.fifty = true;
-  const q = state.questions.find(item => item.id === state.activeQuestionId);
-  if (q && q.type === "qcm" && Array.isArray(q.options) && q.options.length > 2) {
-    const correctNorm = normalizeAnswerText(q.answer);
-    const wrongOpts = q.options.filter(opt => normalizeAnswerText(opt) !== correctNorm);
-    const eliminated = wrongOpts.slice(0, Math.max(0, wrongOpts.length - 1));
-    state.eliminatedQcmOptions = eliminated;
-    document.querySelectorAll("#stageQcmGrid .qcm-opt").forEach(el => {
-      if (eliminated.includes(el.dataset.opt)) {
-        el.style.opacity = "0.3";
-        el.style.textDecoration = "line-through";
-      }
-    });
-  }
-  showToast(`${team.name} استخدم بطاقة حذف إجابتين (50/50)`);
-  saveState();
-  renderTeams();
-  renderSim();
-  if (isContestantView) renderContestantView();
-}
-
-function useAudienceJoker(teamId) {
-  const team = state.teams.find(t => t.id === teamId);
-  if (!team || team.jokers.audience) return;
-  team.jokers.audience = true;
-  adjustTimer(15);
-  saveState(true);
-  showToast(`${team.name} طلب مساعدة الجمهور (+15 ثانية)`);
-  renderTeams();
-}
-
-/* Clear any lingering question / response / buzzer data completely */
-function clearAllQuestionArtifacts() {
-  state.activeQuestionId = null;
-  state.stageSessionId = null;
-  state.questionOpen = false;
-  state.timeExpired = false;
-  state.openAnswersRevealed = false;
-  state.questionStartTime = null;
-  state.buzzerLockedBy = null;
-  state.buzzerPressedAt = null;
-  state.eliminatedQcmOptions = [];
-  state.responses = {};
-  lastAlertedBuzzerKey = "";
-  window._localBuzzLock = null;
-  window._editingContestantAnswer = false;
-  window._editingSimAnswer = false;
-}
-
-/* Question Stage */
-function openQuestionStage(qId) {
-  const q = state.questions.find(item => item.id === qId);
-  if (!q) return;
-
-  // Hard-reset previous question's responses, buzzer, timer, and reveal state first
-  clearAllQuestionArtifacts();
-
-  const newSessionId = "sess_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-  state.activeQuestionId = q.id;
-  state.stageSessionId = newSessionId;
-  state.questionOpen = true;
-  state.timeExpired = false;
-  state.openAnswersRevealed = false;
-  state.questionStartTime = Date.now();
-  state.buzzerLockedBy = null;
-  state.buzzerPressedAt = null;
-  state.responses = {};
-
-  state.teams.forEach(t => {
-    const shuffled = q.type === "qcm" ? shuffleArray([...q.options]) : [];
-    state.responses[t.id] = {
-      questionId: q.id,
-      sessionId: newSessionId,
-      answer: "",
-      shuffledOptions: shuffled,
-      timeSec: null,
-      graded: false
-    };
-  });
-
-  document.getElementById("stageDomainPill").textContent = q.domain;
-  document.getElementById("stageTypePill").textContent = q.type === "qcm" ? "اختيار من متعدد QCM" : q.type === "buzzer" ? "🔔 جرس السرعة" : "✍️ إجابة مكتوبة";
-  document.getElementById("stagePointsPill").textContent = `${q.points} نقاط`;
-  document.getElementById("stageQuestionText").textContent = q.text;
-  document.getElementById("stageAnswerText").textContent = q.answer || "—";
-  document.getElementById("stageAnswerReveal").classList.remove("show");
-  document.getElementById("stageBuzzerBanner")?.classList.remove("show");
-  document.getElementById("autoGradeBtn").style.display = q.type === "qcm" ? "inline-flex" : "none";
-
-  const imgWrap = document.getElementById("stageImageWrap");
-  if (q.image) {
-    document.getElementById("stageQuestionImg").src = q.image;
-    imgWrap.style.display = "block";
-  } else {
-    imgWrap.style.display = "none";
-  }
-
-  const qcmGrid = document.getElementById("stageQcmGrid");
-  qcmGrid.innerHTML = "";
-  if (q.type === "qcm") {
-    q.options.forEach((opt, idx) => {
-      const div = document.createElement("div");
-      div.className = "qcm-opt";
-      div.dataset.opt = opt;
-      div.textContent = `${["أ", "ب", "ج", "د"][idx] || idx + 1}) ${opt}`;
-      qcmGrid.appendChild(div);
-    });
-  }
-
-  const awardAllBtn = document.getElementById("awardAllTeamsBtn");
-  if (awardAllBtn) {
-    awardAllBtn.textContent = `⚡ منح ${q.points} ن لجميع الفرق دفعة واحدة`;
-  }
-  renderStageAwardButtons();
-
-  timeLeft = q.time || 30;
-  startTimer();
-  document.getElementById("stageModal").classList.add("open");
-  renderStageLive();
-  renderSim();
-  // Push clean stage state immediately so contestants don't see stale previous answers
-  saveState(true, true);
-}
-
-function renderStageAwardButtons() {
-  const q = state.questions.find(item => item.id === state.activeQuestionId);
-  const awardGrid = document.getElementById("awardTeamsGrid");
-  if (!awardGrid || !q) return;
-  awardGrid.innerHTML = "";
-  state.teams.forEach(t => {
-    const alreadyAwarded = hasQuestionPointsAwarded(t.id, q.id);
-    const btn = document.createElement("button");
-    btn.className = "success";
-    btn.disabled = alreadyAwarded;
-    btn.textContent = alreadyAwarded ? `✓ تم منح ${q.points} ن لـ ${t.name}` : `منح ${q.points} ن لـ ${t.name}`;
-    btn.onclick = () => {
-      if (awardQuestionPointsToTeam(t.id, q.id)) {
-        saveState(true);
-        renderAll();
-        renderStageLive();
-      }
-    };
-    awardGrid.appendChild(btn);
-  });
-}
-
-function isValidResponseForActiveStage(rawR, qId, sessionId) {
-  if (!rawR || typeof rawR !== "object") return false;
-  if (!qId) return false;
-  if (rawR.questionId !== qId) return false;
-  if (sessionId && rawR.sessionId && rawR.sessionId !== sessionId) return false;
-  if (sessionId && !rawR.sessionId) return false;
-  return true;
-}
-
-function renderStageLive() {
-  const q = state.questions.find(item => item.id === state.activeQuestionId);
-  if (!q) return;
-  renderStageAwardButtons();
-
-  const chipsWrap = document.getElementById("liveResponsesChips");
-  chipsWrap.innerHTML = "";
-
-  const topBanner = document.getElementById("stageBuzzerBanner");
-  const topBannerText = document.getElementById("stageBuzzerBannerText");
-  const validBuzzerTeamId = (state.buzzerLockedBy && isValidResponseForActiveStage(state.responses?.[state.buzzerLockedBy], q.id, state.stageSessionId))
-    ? state.buzzerLockedBy
-    : null;
-
-  if (validBuzzerTeamId) {
-    const buzTeam = state.teams.find(t => t.id === validBuzzerTeamId);
-    const buzResp = state.responses?.[validBuzzerTeamId] || {};
-    const buzLabel = resolveTeamDisplayName(validBuzzerTeamId, buzTeam?.name || "");
-    if (topBanner && topBannerText) {
-      topBannerText.textContent = `⚡ الأسرع ضغطاً: ${buzLabel} (${buzResp.timeSec ?? "?"} ثانية)`;
-      topBanner.classList.add("show");
-    }
-    const banner = document.createElement("div");
-    banner.style.cssText = "width:100%; padding:12px 14px; border-radius:10px; background:rgba(16,185,129,0.2); border:2px solid #10b981; font-weight:800; font-size:1rem; margin-bottom:8px;";
-    banner.textContent = `⚡ الأسرع ضغطاً: ${buzLabel} (${buzResp.timeSec ?? "?"} ثانية)`;
-    chipsWrap.appendChild(banner);
-  } else if (topBanner) {
-    topBanner.classList.remove("show");
-    lastAlertedBuzzerKey = "";
-  }
-
-  const openAnswersUnlocked = Boolean(state.timeExpired || state.openAnswersRevealed || !state.questionOpen);
-
-  if (q.type === "open" && !openAnswersUnlocked) {
-    const notice = document.createElement("div");
-    notice.style.cssText = "width:100%; padding:8px 12px; border-radius:10px; background:rgba(14,165,233,0.14); border:1px solid rgba(14,165,233,0.4); font-size:0.84rem; margin-bottom:6px;";
-    notice.textContent = "🔒 الإجابات المكتوبة مخفية أثناء العد التنازلي، وسيتم إغلاق الإرسال وإظهار جميع الإجابات تلقائياً عند انتهاء الوقت.";
-    chipsWrap.appendChild(notice);
-  } else if (q.type === "open" && openAnswersUnlocked) {
-    const notice = document.createElement("div");
-    notice.style.cssText = "width:100%; padding:8px 12px; border-radius:10px; background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.45); font-size:0.84rem; font-weight:700; margin-bottom:6px;";
-    notice.textContent = "🔓 انتهى الوقت / تم إغلاق الإجابة — هذه جميع إجابات الفرق المكتوبة:";
-    chipsWrap.appendChild(notice);
-  }
-
-  state.teams.forEach(t => {
-    const rawR = state.responses?.[t.id] || {};
-    const r = isValidResponseForActiveStage(rawR, q.id, state.stageSessionId) ? rawR : {};
-    const isBuzzed = validBuzzerTeamId === t.id;
-    const chip = document.createElement("div");
-    chip.className = "resp-chip" + (r.answer ? " answered" : "") + (isBuzzed ? " buzzed" : "");
-    let detail = "⏳ يفكر...";
-    if (isBuzzed || r.answer === "⚡ ضغط أسرع" || r.answer === "🔔" || r.answer === "BUZZ") {
-      detail = `⚡ الأسرع (${r.timeSec ?? "?"}ث)`;
-    } else if (q.type === "buzzer") {
-      detail = validBuzzerTeamId ? "🔒 تم اختيار الأسرع" : "⏳ جاهز للضغط";
-    } else if (r.answer) {
-      if (q.type === "qcm") {
-        detail = `✅ أجاب (${r.timeSec}ث)${document.getElementById("stageAnswerReveal").classList.contains("show") ? " : " + r.answer : ""}`;
-      } else {
-        detail = openAnswersUnlocked
-          ? `💬 "${r.answer}" (${r.timeSec}ث)`
-          : `🔒 تم إرسال الإجابة (${r.timeSec}ث) — مخفية حتى انتهاء الوقت`;
-      }
-    }
-    chip.innerHTML = `<strong>${escapeHtml(sanitizeExcelCell(t.name))}</strong><br><span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(detail)}</span>`;
-    chipsWrap.appendChild(chip);
-  });
-}
-
-function normalizeAnswerText(str) {
-  return String(str || "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .replace(/[ً-ٰٟ]/g, "")
-    .replace(/[إأآا]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .toLowerCase();
-}
-
-async function flushSupervisorIncomingActions() {
-  if (!getEffectiveFirebaseUrl() || !state.pin) return false;
-  const base = getEffectiveFirebaseUrl().replace(/\/+$/, "");
-  try {
-    const actRes = await fetch(`${base}/quiz_rooms/${state.pin}/actions.json`, { cache: "no-store" });
-    if (actRes.ok) {
-      const actionsObj = await actRes.json();
-      return await applyIncomingActions(state.pin, actionsObj);
-    }
-  } catch (e) {}
-  return false;
-}
-
-async function autoGradeQcm() {
-  await flushSupervisorIncomingActions();
-  const q = state.questions.find(item => item.id === state.activeQuestionId);
-  if (!q || q.type !== "qcm") return;
-  revealAnswer();
-
-  const expectedRaw = (q.answer || "").trim();
-  const expectedNorm = normalizeAnswerText(expectedRaw);
-  let awardedTeamsCount = 0;
-  let gradedAny = false;
-
-  state.teams.forEach(t => {
-    const r = state.responses?.[t.id];
-    if (!isValidResponseForActiveStage(r, q.id, state.stageSessionId)) return;
-    const submitted = (r.answer || "").trim();
-    if (!submitted) {
-      r.graded = true;
-      return;
-    }
-    const isCorrect = (submitted === expectedRaw) || (expectedNorm && normalizeAnswerText(submitted) === expectedNorm);
-    if (isCorrect) {
-      if (!hasQuestionPointsAwarded(t.id, q.id)) {
-        const didAward = awardQuestionPointsToTeam(t.id, q.id);
-        if (didAward) {
-          t.lastFeedback = `إجابة صحيحة (${q.points} ن)`;
-          awardedTeamsCount++;
-          gradedAny = true;
-        }
-      }
-      r.graded = true;
-    } else {
-      r.graded = true;
-      t.lastFeedback = "إجابة غير مطابقة";
-      gradedAny = true;
-    }
-  });
-
-  saveState(true, true);
-  renderAll();
-  renderStageLive();
-  if (awardedTeamsCount > 0) {
-    showToast(`تم اعتماد التصحيح الآلي ومنح النقاط فوراً لـ ${awardedTeamsCount} فريق`);
-  } else if (gradedAny) {
-    showToast("تمت مراجعة الإجابات؛ لا توجد إجابات صحيحة جديدة غير ممنوحة");
-  } else {
-    showToast("لم يقم أي فريق بإرسال إجابة بعد");
-  }
-}
-
-function reopenBuzzer() {
-  state.buzzerLockedBy = null;
-  state.buzzerPressedAt = null;
-  lastAlertedBuzzerKey = "";
-  window._localBuzzLock = null;
-  if (state.responses && typeof state.responses === "object") {
-    Object.keys(state.responses).forEach(tId => {
-      const r = state.responses[tId];
-      if (r && (r.answer === "⚡ ضغط أسرع" || r.answer === "🔔" || r.answer === "BUZZ")) {
-        state.responses[tId] = {
-          questionId: state.activeQuestionId,
-          sessionId: state.stageSessionId,
-          answer: "",
-          shuffledOptions: r.shuffledOptions || [],
-          timeSec: null,
-          graded: false
-        };
-      }
-    });
-  }
-  saveState(true, true);
-  renderAll();
-  renderStageLive();
-  showToast("تمت إعادة فتح الجرس لجميع الفرق");
-}
-
-function revealAnswer() {
-  const q = state.questions.find(item => item.id === state.activeQuestionId);
-  document.getElementById("stageAnswerReveal").classList.add("show");
-  if (q && q.type === "qcm") {
-    const expectedNorm = normalizeAnswerText(q.answer || "");
-    document.querySelectorAll(".qcm-opt").forEach(el => {
-      const optText = (el.dataset.opt || "").trim();
-      if (optText === (q.answer || "").trim() || (expectedNorm && normalizeAnswerText(optText) === expectedNorm)) {
-        el.classList.add("correct");
-      }
-    });
-  }
-}
-
-function markQuestionDone() {
-  const q = state.questions.find(item => item.id === state.activeQuestionId);
-  if (q) q.done = true;
-  closeStageModal(true);
-}
-
-function closeStageModal(skipConfirm = false) {
-  const activeQId = state.activeQuestionId;
-  const activeSessId = state.stageSessionId;
-  const hasPendingActivity = !skipConfirm && (
-    Boolean(state.buzzerLockedBy) ||
-    Object.values(state.responses || {}).some(r =>
-      isValidResponseForActiveStage(r, activeQId, activeSessId) && r.answer && !r.graded
-    )
-  );
-  if (hasPendingActivity && !confirm("توجد إجابات أو ضغطة جرس على هذا السؤال؛ هل تريد إغلاق نافذة السؤال الآن؟")) {
-    return;
-  }
-  stopTimer();
-  clearAllQuestionArtifacts();
-  document.getElementById("stageModal").classList.remove("open");
-  saveState(true, true);
-  renderAll();
-  renderSim();
-}
-
-/* Timer */
-function startTimer() {
-  stopTimer();
-  timerRunning = true;
-  const btn = document.getElementById("timerToggleBtn");
-  if (btn) btn.textContent = "إيقاف";
-  updateTimerDisplay();
-  timerInterval = setInterval(() => {
-    if (!timerRunning) return;
-    timeLeft--;
-    updateTimerDisplay();
-    if (timeLeft > 0 && timeLeft <= 5) playTone(520, 0.06, "sine");
-    if (timeLeft <= 0) {
-      timeLeft = 0;
-      updateTimerDisplay();
-      stopTimer();
-      state.questionOpen = false;
-      state.timeExpired = true;
-      state.openAnswersRevealed = true;
-      playTone(330, 0.35, "sawtooth");
-      saveState(true, true);
-      renderAll();
-      renderSim();
-      if (isContestantView) renderContestantView();
-    }
-  }, 1000);
-}
-
-function stopTimer() {
-  timerRunning = false;
-  clearInterval(timerInterval);
-  timerInterval = null;
-  const btn = document.getElementById("timerToggleBtn");
-  if (btn) btn.textContent = "استئناف";
-}
-
-function toggleTimer() {
-  if (timerRunning) stopTimer();
-  else {
-    if (timeLeft > 0) {
-      state.questionOpen = true;
-      startTimer();
-      saveState();
-    }
-  }
-}
-
-function adjustTimer(sec) {
-  const prevTime = timeLeft;
-  timeLeft = Math.max(0, timeLeft + sec);
-  updateTimerDisplay();
-
-  if (timeLeft > 0 && (sec > 0 || prevTime === 0)) {
-    state.questionOpen = true;
-    state.timeExpired = false;
-    state.openAnswersRevealed = false;
-    if (!timerRunning) {
-      startTimer();
-    }
-    saveState(true);
     renderAll();
-    renderSim();
-    if (isContestantView) renderContestantView();
   }
-}
 
-function resetTimer() {
-  const q = state.questions.find(item => item.id === state.activeQuestionId);
-  timeLeft = q ? (q.time || 30) : 30;
-  state.questionOpen = true;
-  state.timeExpired = false;
-  state.openAnswersRevealed = false;
-  startTimer();
-  saveState();
-  renderStageLive();
-}
+  function buildJoinUrl(pin) {
+    const cleanBase = window.location.href.startsWith("http")
+      ? window.location.href.split("#")[0].split("?")[0]
+      : BASE_PLATFORM_URL;
+    return `${cleanBase}?pin=${encodeURIComponent(pin.trim())}`;
+  }
 
-function updateTimerDisplay() {
-  const el = document.getElementById("timerDisplay");
-  if (!el) return;
-  el.textContent = timeLeft;
-  el.classList.toggle("danger", timeLeft <= 5);
-}
-
-/* Phone Simulator */
-function toggleSimulator() {
-  const panel = document.getElementById("simPanel");
-  panel.classList.toggle("open");
-  if (!simTeamId && state.teams[0]) simTeamId = state.teams[0].id;
-  renderSim();
-}
-
-function renderSim() {
-  const body = document.getElementById("simBody");
-  if (!body || !document.getElementById("simPanel").classList.contains("open")) return;
-
-  const team = state.teams.find(t => t.id === simTeamId) || state.teams[0];
-  if (!team) return;
-  simTeamId = team.id;
-
-  const q = (state.activeQuestionId && (state.questionOpen || state.buzzerLockedBy))
-    ? state.questions.find(item => item.id === state.activeQuestionId)
-    : null;
-  const resp = q ? getQuestionResponse(team.id, q.id) : {};
-
-  let html = `
-    <label style="margin-top:0;">اختر الفريق على الهاتف:</label>
-    <select onchange="simTeamId = this.value; window._editingSimAnswer = false; renderSim();">
-      ${state.teams.map(t => `<option value="${t.id}" ${t.id === team.id ? "selected" : ""}>${escapeHtml(sanitizeExcelCell(t.name))} (${t.score} ن)</option>`).join("")}
-    </select>
-    <div style="margin:8px 0; font-size:0.82rem; color:var(--text-muted);">
-      الحالة: <strong style="color:var(--accent-2);">${escapeHtml(team.lastFeedback || "متصل بالغرفة " + state.pin)}</strong>
-    </div>
-  `;
-
-  if (!q || (!state.questionOpen && q.type !== "buzzer")) {
-    html += `<div style="padding:18px; text-align:center; background:var(--bg-card); border-radius:12px;">
-      ⏳ في انتظار فتح السؤال التالي على شاشة العرض...
-    </div>`;
-  } else if (q.type === "buzzer") {
-    const locked = Boolean(state.buzzerLockedBy);
-    const isMe = state.buzzerLockedBy === team.id;
-    html += `
-      <div style="font-weight:700; margin-bottom:10px;">${escapeHtml(sanitizeExcelCell(q.text))}</div>
-      <button class="buzzer-big-btn" ${locked ? "disabled" : ""} onclick="submitBuzzer('${team.id}')">
-        ${isMe ? "🔔 أنت الأسرع!" : locked ? "🔒 تم قفل الجرس" : "🔔 اضغط للإجابة الآن!"}
-      </button>
-    `;
-  } else if (q.type === "qcm") {
-    const opts = resp.shuffledOptions && resp.shuffledOptions.length ? resp.shuffledOptions : q.options;
-    const canEditSim = Boolean(state.questionOpen && !state.timeExpired);
-    const editingSim = Boolean(window._editingSimAnswer && canEditSim);
-    html += `<div style="font-weight:700; margin-bottom:10px;">${escapeHtml(sanitizeExcelCell(q.text))}</div>`;
-    if (resp.answer && !editingSim) {
-      html += `<div style="padding:12px; background:rgba(16,185,129,0.2); border-radius:10px; text-align:center;">
-        ✅ تم تسجيل إجابتك: <strong>${escapeHtml(resp.answer)}</strong>
-        ${canEditSim ? `<div style="margin-top:8px;"><button type="button" onclick="window._editingSimAnswer=true; renderSim();">✏️ تعديل</button></div>` : ""}
-      </div>`;
-    } else {
-      html += opts.map((opt, idx) => `
-        <button class="phone-opt-btn" onclick="window._editingSimAnswer=false; submitTeamAnswer('${team.id}', '${escapeJs(opt)}')">
-          ${["أ", "ب", "ج", "د"][idx] || idx + 1}) ${escapeHtml(opt)}
-        </button>
-      `).join("");
+  function extractPinFromLocation() {
+    const params = new URLSearchParams(window.location.search);
+    let pin = params.get("pin");
+    if (!pin && window.location.hash) {
+      const h = decodeURIComponent(window.location.hash);
+      if (h.includes("room-pin:")) pin = h.split("room-pin:")[1].split("&")[0].trim();
+      else if (h.includes("pin=")) pin = h.split("pin=")[1].split("&")[0].trim();
     }
-  } else {
-    const canEditSim = Boolean(state.questionOpen && !state.timeExpired);
-    const editingSim = Boolean(window._editingSimAnswer && canEditSim);
-    html += `<div style="font-weight:700; margin-bottom:10px;">${escapeHtml(sanitizeExcelCell(q.text))}</div>`;
-    if (resp.answer && !editingSim) {
-      html += `<div style="padding:12px; background:rgba(16,185,129,0.2); border-radius:10px; text-align:center;">
-        ✅ تم إرسال إجابتك: <strong>${escapeHtml(resp.answer)}</strong>
-        ${canEditSim ? `<div style="margin-top:8px;"><button type="button" onclick="window._editingSimAnswer=true; renderSim();">✏️ تعديل</button></div>` : ""}
-      </div>`;
-    } else {
-      html += `
-        <input type="text" id="phoneOpenInput" value="${escapeHtml(resp.answer || "")}" placeholder="اكتب إجابتك هنا..." />
-        <button class="primary" style="width:100%; margin-top:8px; justify-content:center;" onclick="window._editingSimAnswer=false; submitTeamAnswer('${team.id}', document.getElementById('phoneOpenInput').value)">
-          حفظ / إرسال الإجابة 📤
-        </button>
-      `;
+    return pin ? pin.trim() : "";
+  }
+
+  function renderQrAndPin() {
+    document.getElementById("hostPinDisplay").textContent = state.pin;
+    document.getElementById("hostPinInput").value = state.pin;
+    const fullUrl = buildJoinUrl(state.pin);
+    document.getElementById("qrFullUrlText").textContent = fullUrl;
+
+    const qrBox = document.getElementById("qrcodeBox");
+    qrBox.innerHTML = "";
+    if (typeof QRCode !== "undefined") {
+      new QRCode(qrBox, {
+        text: fullUrl,
+        width: 180,
+        height: 180,
+        correctLevel: QRCode.CorrectLevel.M
+      });
     }
   }
 
-  body.innerHTML = html;
-}
-
-function submitTeamAnswer(teamId, ans) {
-  if (!state.questionOpen || !state.activeQuestionId) return;
-  const trimmed = (ans || "").trim();
-  if (!trimmed) return;
-  const elapsed = state.questionStartTime ? ((Date.now() - state.questionStartTime) / 1000).toFixed(1) : "0.0";
-  if (!state.responses) state.responses = {};
-  const prevShuffled = isValidResponseForActiveStage(state.responses[teamId], state.activeQuestionId, state.stageSessionId)
-    ? (state.responses[teamId].shuffledOptions || [])
-    : [];
-  state.responses[teamId] = {
-    questionId: state.activeQuestionId,
-    sessionId: state.stageSessionId,
-    answer: trimmed,
-    shuffledOptions: prevShuffled,
-    timeSec: parseFloat(elapsed),
-    graded: false
-  };
-  const team = state.teams.find(t => t.id === teamId);
-  if (team) team.lastFeedback = `تم إرسال الإجابة (${elapsed}ث)`;
-  playTone(740, 0.1, "sine");
-  saveState(true);
-  renderTeams();
-  renderSim();
-  if (document.getElementById("stageModal")?.classList.contains("open")) {
-    renderStageLive();
-  }
-}
-
-function submitBuzzer(teamId) {
-  if (!teamId || state.buzzerLockedBy) return;
-  if (!state.activeQuestionId && Array.isArray(state.questions) && state.questions.length) {
-    const firstBuz = state.questions.find(item => item.type === "buzzer") || state.questions[0];
-    if (firstBuz) state.activeQuestionId = firstBuz.id;
-  }
-  const pressTs = Date.now();
-  state.buzzerLockedBy = teamId;
-  state.buzzerPressedAt = pressTs;
-  const elapsed = state.questionStartTime ? Math.max(0.01, parseFloat(((pressTs - state.questionStartTime) / 1000).toFixed(2))) : 0.1;
-  if (!state.responses) state.responses = {};
-  state.responses[teamId] = {
-    questionId: state.activeQuestionId || "",
-    sessionId: state.stageSessionId || "",
-    answer: "⚡ ضغط أسرع",
-    timeSec: elapsed,
-    pressTs,
-    graded: false
-  };
-  const team = state.teams.find(t => t.id === teamId);
-  if (team) team.lastFeedback = `⚡ الأسرع (${elapsed}ث)`;
-  renderTeams();
-  renderSim();
-  triggerSupervisorBuzzerAlert(teamId, elapsed);
-  if (document.getElementById("stageModal")?.classList.contains("open")) {
-    renderStageLive();
-  }
-  saveState(true, true);
-}
-
-
-/* Real ISO/IEC 18004 QR Code Generator (Byte Mode, Error Correction Level L, Versions 1-10) */
-const RealQR = (() => {
-  const CAP_L = [0, 17, 32, 53, 78, 106, 134, 154, 192, 230, 271];
-  const DATA_CW = [0, 19, 34, 55, 80, 108, 136, 156, 194, 232, 274];
-  const ECC_CW = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18];
-  const BLOCKS = [
-    null,
-    [[1, 19]],
-    [[1, 34]],
-    [[1, 55]],
-    [[1, 80]],
-    [[1, 108]],
-    [[2, 68]],
-    [[2, 78]],
-    [[2, 97]],
-    [[2, 116]],
-    [[2, 68], [2, 69]]
-  ];
-  const ALIGN_POS = [
-    [],
-    [],
-    [6, 18],
-    [6, 22],
-    [6, 26],
-    [6, 30],
-    [6, 34],
-    [6, 22, 38],
-    [6, 24, 42],
-    [6, 26, 46],
-    [6, 28, 50]
-  ];
-
-  const EXP = new Uint8Array(512);
-  const LOG = new Uint8Array(256);
-  let x = 1;
-  for (let i = 0; i < 255; i++) {
-    EXP[i] = x;
-    LOG[x] = i;
-    x <<= 1;
-    if (x & 0x100) x ^= 0x11d;
-  }
-  for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
-
-  function gfMul(a, b) {
-    if (a === 0 || b === 0) return 0;
-    return EXP[LOG[a] + LOG[b]];
-  }
-
-  function rsGeneratorPoly(deg) {
-    let poly = [1];
-    for (let i = 0; i < deg; i++) {
-      const next = new Array(poly.length + 1).fill(0);
-      const factor = EXP[i];
-      for (let j = 0; j < poly.length; j++) {
-        next[j] ^= poly[j];
-        next[j + 1] ^= gfMul(poly[j], factor);
-      }
-      poly = next;
-    }
-    return poly;
-  }
-
-  function rsRemainder(data, eccLen) {
-    const gen = rsGeneratorPoly(eccLen);
-    const res = new Uint8Array(data.length + eccLen);
-    res.set(data);
-    for (let i = 0; i < data.length; i++) {
-      const coef = res[i];
-      if (coef !== 0) {
-        for (let j = 0; j < gen.length; j++) {
-          res[i + j] ^= gfMul(gen[j], coef);
-        }
-      }
-    }
-    return res.slice(data.length);
-  }
-
-  function encodeData(bytes) {
-    let ver = 1;
-    while (ver <= 10 && bytes.length > CAP_L[ver]) ver++;
-    if (ver > 10) {
-      bytes = bytes.slice(0, CAP_L[10]);
-      ver = 10;
-    }
-
-    const bits = [];
-    const pushBits = (val, len) => {
-      for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
-    };
-
-    pushBits(0b0100, 4);
-    pushBits(bytes.length, ver >= 10 ? 16 : 8);
-    for (const b of bytes) pushBits(b, 8);
-
-    const totalDataBits = DATA_CW[ver] * 8;
-    const termLen = Math.min(4, totalDataBits - bits.length);
-    pushBits(0, termLen);
-    while (bits.length % 8 !== 0) bits.push(0);
-
-    const codewords = [];
-    for (let i = 0; i < bits.length; i += 8) {
-      let byte = 0;
-      for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
-      codewords.push(byte);
-    }
-
-    const padBytes = [0xec, 0x11];
-    let pIdx = 0;
-    while (codewords.length < DATA_CW[ver]) {
-      codewords.push(padBytes[pIdx % 2]);
-      pIdx++;
-    }
-
-    const spec = BLOCKS[ver];
-    const dataBlocks = [];
-    const eccBlocks = [];
-    let offset = 0;
-    for (const [count, dcw] of spec) {
-      for (let b = 0; b < count; b++) {
-        const blk = codewords.slice(offset, offset + dcw);
-        offset += dcw;
-        dataBlocks.push(blk);
-        eccBlocks.push(Array.from(rsRemainder(blk, ECC_CW[ver])));
-      }
-    }
-
-    const finalBytes = [];
-    const maxDataLen = Math.max(...dataBlocks.map(b => b.length));
-    for (let i = 0; i < maxDataLen; i++) {
-      for (const blk of dataBlocks) if (i < blk.length) finalBytes.push(blk[i]);
-    }
-    for (let i = 0; i < ECC_CW[ver]; i++) {
-      for (const blk of eccBlocks) if (i < blk.length) finalBytes.push(blk[i]);
-    }
-
-    return { ver, finalBytes };
-  }
-
-  function buildMatrix(ver, finalBytes) {
-    const size = ver * 4 + 17;
-    const mat = Array.from({ length: size }, () => new Int8Array(size));
-    const fixed = Array.from({ length: size }, () => new Uint8Array(size));
-
-    const setFixed = (r, c, dark) => {
-      if (r < 0 || c < 0 || r >= size || c >= size) return;
-      mat[r][c] = dark ? 1 : -1;
-      fixed[r][c] = 1;
-    };
-
-    const placeFinder = (row, col) => {
-      for (let r = -1; r <= 7; r++) {
-        for (let c = -1; c <= 7; c++) {
-          const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
-          const dark = inBox && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
-          setFixed(row + r, col + c, dark);
-        }
-      }
-    };
-
-    placeFinder(0, 0);
-    placeFinder(0, size - 7);
-    placeFinder(size - 7, 0);
-
-    const pos = ALIGN_POS[ver];
-    for (const r of pos) {
-      for (const c of pos) {
-        if (fixed[r][c]) continue;
-        for (let dr = -2; dr <= 2; dr++) {
-          for (let dc = -2; dc <= 2; dc++) {
-            const dark = Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0);
-            setFixed(r + dr, c + dc, dark);
-          }
-        }
-      }
-    }
-
-    for (let i = 8; i < size - 8; i++) {
-      if (!fixed[6][i]) setFixed(6, i, i % 2 === 0);
-      if (!fixed[i][6]) setFixed(i, 6, i % 2 === 0);
-    }
-
-    setFixed(size - 8, 8, true);
-    for (let i = 0; i < 9; i++) {
-      if (!fixed[8][i]) fixed[8][i] = 1;
-      if (!fixed[i][8]) fixed[i][8] = 1;
-    }
-    for (let i = 0; i < 8; i++) {
-      if (!fixed[8][size - 1 - i]) fixed[8][size - 1 - i] = 1;
-      if (!fixed[size - 1 - i][8]) fixed[size - 1 - i][8] = 1;
-    }
-    if (ver >= 7) {
-      for (let r = 0; r < 6; r++) {
-        for (let c = 0; c < 3; c++) {
-          fixed[r][size - 11 + c] = 1;
-          fixed[size - 11 + c][r] = 1;
-        }
-      }
-    }
-
-    const dataBits = [];
-    for (const b of finalBytes) {
-      for (let i = 7; i >= 0; i--) dataBits.push((b >>> i) & 1);
-    }
-
-    let bitIdx = 0;
-    let up = true;
-    for (let col = size - 1; col >= 1; col -= 2) {
-      if (col === 6) col--;
-      for (let step = 0; step < size; step++) {
-        const r = up ? (size - 1 - step) : step;
-        for (let dc = 0; dc < 2; dc++) {
-          const c = col - dc;
-          if (fixed[r][c]) continue;
-          const bit = bitIdx < dataBits.length ? dataBits[bitIdx++] : 0;
-          const masked = bit ^ (((r + c) % 2 === 0) ? 1 : 0);
-          mat[r][c] = masked ? 1 : -1;
-        }
-      }
-      up = !up;
-    }
-
-    const fmtBits = 0x77c4;
-    const getFmtBit = (i) => (fmtBits >>> i) & 1;
-
-    const coords1 = [
-      [8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],
-      [7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]
-    ];
-    const coords2 = [
-      [size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],
-      [8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]
-    ];
-    for (let i = 0; i < 15; i++) {
-      const dark = getFmtBit(14 - i) === 1;
-      const [r1, c1] = coords1[i];
-      const [r2, c2] = coords2[i];
-      mat[r1][c1] = dark ? 1 : -1;
-      mat[r2][c2] = dark ? 1 : -1;
-    }
-
-    if (ver >= 7) {
-      const VER_INFO = { 7: 0x07c94, 8: 0x085bc, 9: 0x09a99, 10: 0x0a4d3 };
-      const vBits = VER_INFO[ver] || 0;
-      for (let i = 0; i < 18; i++) {
-        const dark = ((vBits >>> i) & 1) === 1;
-        const r = Math.floor(i / 3);
-        const c = size - 11 + (i % 3);
-        mat[r][c] = dark ? 1 : -1;
-        mat[c][r] = dark ? 1 : -1;
-      }
-    }
-
-    return mat;
-  }
-
-  function renderToCanvas(canvas, text) {
-    if (!canvas) return;
-    const bytes = new TextEncoder().encode(text);
-    const { ver, finalBytes } = encodeData(bytes);
-    const mat = buildMatrix(ver, finalBytes);
-    const size = mat.length;
-    const quiet = 4;
-    const totalModules = size + quiet * 2;
-    const pxSize = canvas.width;
-    const scale = Math.floor(pxSize / totalModules) || 4;
-    const realPx = totalModules * scale;
-    canvas.width = realPx;
-    canvas.height = realPx;
-
-    const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, realPx, realPx);
-    ctx.fillStyle = "#000000";
-
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        if (mat[r][c] === 1) {
-          ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
-        }
-      }
-    }
-  }
-
-  return { renderToCanvas };
-})();
-
-/* QR & Devices */
-function getQrPayload() {
-  const customBase = (state.customBaseUrl || "").trim();
-  if (customBase) {
-    const sep = customBase.includes("?") ? "&" : "?";
-    return `${customBase}${sep}join=${state.pin}`;
-  }
-  if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-    return `${window.location.origin}${window.location.pathname}?join=${state.pin}`;
-  }
-  return `ROOM-PIN:${state.pin}`;
-}
-
-function updateCustomBaseUrl(val) {
-  state.customBaseUrl = val.trim();
-  saveState(false);
-  renderQrModal();
-}
-
-function downloadQrImage() {
-  const canvas = document.getElementById("qrCanvas");
-  if (!canvas) return;
-  const a = document.createElement("a");
-  a.href = canvas.toDataURL("image/png");
-  a.download = `QR_غرفة_${state.pin}.png`;
-  a.click();
-}
-
-function copyJoinLink() {
-  const payload = getQrPayload();
-  navigator.clipboard?.writeText(payload);
-  showToast("تم نسخ محتوى QR: " + payload);
-}
-
-function renderQrModal() {
-  document.getElementById("roomPinText").textContent = state.pin;
-  const payload = getQrPayload();
-  document.getElementById("joinUrlText").textContent = payload;
-  const baseInput = document.getElementById("customBaseUrlInput");
-  if (baseInput && document.activeElement !== baseInput) {
-    baseInput.value = state.customBaseUrl || "";
-  }
-  document.getElementById("syncModeSelect").value = state.syncMode;
-  document.getElementById("firebaseConfigBox").style.display = state.syncMode === "firebase" ? "block" : "none";
-  document.getElementById("firebaseUrlInput").value = getEffectiveFirebaseUrl();
-
-  RealQR.renderToCanvas(document.getElementById("qrCanvas"), payload);
-
-  const list = document.getElementById("connectedDevicesList");
-  list.innerHTML = state.teams.map(t => `
-    <div class="resp-chip answered">
-      <strong>${escapeHtml(t.name)}</strong> (${t.score} ن)
-      <button style="padding:2px 6px; font-size:0.72rem; margin-right:6px;" onclick="toggleTeamConn('${t.id}')">${t.connected ? "فصل" : "إعادة ربط"}</button>
-    </div>
-  `).join("");
-}
-
-function changeSyncMode(val) {
-  state.syncMode = val;
-  saveState();
-  renderQrModal();
-}
-
-function saveFirebaseConfig() {
-  state.firebaseUrl = document.getElementById("firebaseUrlInput").value.trim();
-  saveState();
-  showToast("تم حفظ إعدادات Firebase");
-}
-
-function regeneratePin() {
-  state.pin = String(Math.floor(10000 + Math.random() * 90000));
-  saveState(true, true);
-  renderAll();
-  showToast("تم توليد رمز غرفة جديد: " + state.pin);
-}
-
-function toggleTeamConn(teamId) {
-  const t = state.teams.find(item => item.id === teamId);
-  if (t) t.connected = !t.connected;
-  saveState();
-  renderAll();
-}
-
-/* Question Editor */
-function openQuestionEditor(qId = null) {
-  const sel = document.getElementById("qDomainSelect");
-  sel.innerHTML = state.domains.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-
-  if (qId) {
-    const q = state.questions.find(item => item.id === qId);
-    if (!q) return;
-    document.getElementById("qModalTitle").textContent = "تعديل السؤال";
-    document.getElementById("editQId").value = q.id;
-    sel.value = q.domain;
-    document.getElementById("qTypeSelect").value = q.type;
-    document.getElementById("qTextInput").value = q.text;
-    document.getElementById("opt0").value = q.options?.[0] || "";
-    document.getElementById("opt1").value = q.options?.[1] || "";
-    document.getElementById("opt2").value = q.options?.[2] || "";
-    document.getElementById("opt3").value = q.options?.[3] || "";
-    document.getElementById("qCorrectOptInput").value = q.type === "qcm" ? (q.answer || "") : "";
-    document.getElementById("qAnswerInput").value = q.type !== "qcm" ? (q.answer || "") : "";
-    document.getElementById("qPointsSelect").value = String(q.points || 2);
-    document.getElementById("qTimeInput").value = q.time || 30;
-    document.getElementById("qImageData").value = q.image || "";
-  } else {
-    document.getElementById("qModalTitle").textContent = "إضافة سؤال جديد";
-    document.getElementById("editQId").value = "";
-    document.getElementById("qTypeSelect").value = "qcm";
-    document.getElementById("qTextInput").value = "";
-    document.getElementById("opt0").value = "";
-    document.getElementById("opt1").value = "";
-    document.getElementById("opt2").value = "";
-    document.getElementById("opt3").value = "";
-    document.getElementById("qCorrectOptInput").value = "";
-    document.getElementById("qAnswerInput").value = "";
-    document.getElementById("qPointsSelect").value = "2";
-    document.getElementById("qTimeInput").value = "30";
-    document.getElementById("qImageData").value = "";
-  }
-  toggleQcmFields();
-  document.getElementById("questionModal").classList.add("open");
-}
-
-function toggleQcmFields() {
-  const t = document.getElementById("qTypeSelect").value;
-  document.getElementById("qcmFieldsWrap").style.display = t === "qcm" ? "block" : "none";
-  document.getElementById("openAnswerWrap").style.display = t !== "qcm" ? "block" : "none";
-}
-
-function handleQuestionImageUpload(input) {
-  const file = input.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    document.getElementById("qImageData").value = reader.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function saveQuestion() {
-  const text = document.getElementById("qTextInput").value.trim();
-  if (!text) return showToast("يرجى إدخال نص السؤال");
-  const type = document.getElementById("qTypeSelect").value;
-  const domain = document.getElementById("qDomainSelect").value;
-  const points = parseInt(document.getElementById("qPointsSelect").value, 10) || 2;
-  const time = parseInt(document.getElementById("qTimeInput").value, 10) || 30;
-  const image = document.getElementById("qImageData").value || "";
-
-  let options = [];
-  let answer = "";
-  if (type === "qcm") {
-    options = [
-      document.getElementById("opt0").value.trim(),
-      document.getElementById("opt1").value.trim(),
-      document.getElementById("opt2").value.trim(),
-      document.getElementById("opt3").value.trim()
-    ].filter(Boolean);
-    answer = document.getElementById("qCorrectOptInput").value.trim();
-  } else {
-    answer = document.getElementById("qAnswerInput").value.trim();
-  }
-
-  const editId = document.getElementById("editQId").value;
-  if (editId) {
-    const q = state.questions.find(item => item.id === editId);
-    if (q) Object.assign(q, { domain, type, text, options, answer, points, time, image });
-  } else {
-    state.questions.push({
-      id: "q_" + Date.now(),
-      domain, type, text, options, answer, points, time, image, done: false
-    });
-  }
-
-  saveState();
-  renderDomains();
-  closeModal("questionModal");
-  showToast("تم حفظ السؤال بنجاح");
-}
-
-/* Settings & Logo */
-function openSettingsModal() {
-  document.getElementById("setQuizTitle").value = state.title;
-  document.getElementById("setSchoolName").value = state.school;
-  document.getElementById("setTheme").value = state.theme || "";
-  document.getElementById("setDomains").value = state.domains.join("، ");
-  document.getElementById("setTeams").value = state.teams.map(t => t.name).join("، ");
-  document.getElementById("setContestantModeEnabled").value = (state.contestantModeEnabled !== false) ? "true" : "false";
-  document.getElementById("settingsModal").classList.add("open");
-}
-
-function handleLogoUpload(input) {
-  const file = input.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    state.logoData = reader.result;
-    state.logoVisible = true;
+  function updateRoomPin() {
+    const val = document.getElementById("hostPinInput").value.trim();
+    if (!val) return;
+    state.pin = val;
     saveState();
+  }
+
+  function copyQrUrl() {
+    const url = buildJoinUrl(state.pin);
+    navigator.clipboard?.writeText(url);
+    alert("تم نسخ الرابط الكامل:
+" + url);
+  }
+
+  function openPlayerWithCurrentPin() {
+    switchView("player");
+    document.getElementById("playerPinInput").value = state.pin;
+  }
+
+  function switchView(view) {
+    document.getElementById("hostView").classList.toggle("hidden", view !== "host");
+    document.getElementById("playerView").classList.toggle("hidden", view !== "player");
     renderAll();
-    showToast("تم تحديث الشعار");
-  };
-  reader.readAsDataURL(file);
-}
-
-function resetLogo() {
-  state.logoData = "";
-  state.logoVisible = true;
-  saveState();
-  renderAll();
-}
-
-function toggleLogoVisibility() {
-  state.logoVisible = !state.logoVisible;
-  saveState();
-  renderAll();
-}
-
-function saveSettings() {
-  state.title = document.getElementById("setQuizTitle").value.trim() || state.title;
-  state.school = document.getElementById("setSchoolName").value.trim() || state.school;
-  state.theme = document.getElementById("setTheme").value;
-
-  const doms = document.getElementById("setDomains").value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
-  if (doms.length) state.domains = doms;
-
-  const rawTeamNames = document.getElementById("setTeams").value.split(/[,،]/).map(s => s.trim().replace(/\s+/g, " ")).filter(Boolean);
-  const seenNames = new Set();
-  const teamNames = rawTeamNames.filter(name => {
-    const key = normalizeTeamName(name);
-    if (seenNames.has(key)) return false;
-    seenNames.add(key);
-    return true;
-  });
-  if (rawTeamNames.length !== teamNames.length) {
-    showToast("تمت إزالة الأسماء المكررة تلقائياً للحفاظ على تفرد أسماء الفرق");
-  }
-  if (teamNames.length) {
-    state.teams = teamNames.map((name, i) => {
-      const existing = state.teams[i];
-      return existing ? { ...existing, name } : {
-        id: "t_" + Date.now() + "_" + i,
-        name, score: 0, roundScores: [0,0,0], domainHits: {},
-        jokers: { double: false, fifty: false, audience: false },
-        armedDouble: false, connected: true, lastFeedback: ""
-      };
-    });
   }
 
-  state.contestantModeEnabled = (document.getElementById("setContestantModeEnabled").value === "true");
-  saveState(true, true);
-  renderAll();
-  closeModal("settingsModal");
-  showToast("تم حفظ الإعدادات");
-}
+  function addQuestion() {
+    const text = document.getElementById("qText").value.trim();
+    const type = document.getElementById("qType").value;
+    const points = Number(document.getElementById("qPoints").value) || 10;
+    const optionsRaw = document.getElementById("qOptions").value.trim();
+    const answer = document.getElementById("qAnswer").value.trim();
+    if (!text) return alert("يرجى إدخال نص السؤال.");
 
-/* Rounds & Leaderboard */
-function addRound() {
-  const name = prompt("اسم الجولة الجديدة:", `الجولة ${state.rounds.length + 1}`);
-  if (!name) return;
-  state.rounds.push(name.trim());
-  state.currentRound = state.rounds.length - 1;
-  saveState();
-  renderAll();
-}
+    const options = type === "mcq"
+      ? optionsRaw.split("|").map(s => s.trim()).filter(Boolean)
+      : [];
 
-function advanceTopTeams() {
-  const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-  const topTwo = sorted.slice(0, 2).map(t => t.id);
-  state.qualifiedTeams = topTwo;
-  if (state.currentRound < state.rounds.length - 1) state.currentRound++;
-  saveState();
-  renderAll();
-  showToast("تم تصعيد المتصدرين إلى الجولة التالية");
-}
+    state.questions.push({ text, type, options, answer, points });
+    state.currentQIndex = state.questions.length - 1;
+    document.getElementById("qText").value = "";
+    document.getElementById("qOptions").value = "";
+    document.getElementById("qAnswer").value = "";
+    saveState();
+  }
 
-function resetCurrentRoundScores() {
-  if (!confirm("هل تريد تصفير نقاط الفرق الحالية؟")) return;
-  state.teams.forEach(t => {
-    t.score = 0;
-    if (Array.isArray(t.roundScores)) {
-      t.roundScores[state.currentRound] = 0;
-    }
-    t.domainHits = {};
-    t.lastFeedback = "";
-  });
-  state.awardedQuestionTeams = {};
-  saveState(true, true);
-  renderAll();
-  showToast("تم تصفير النقاط");
-}
-
-function openLeaderboard() {
-  const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-  const medals = ["🥇", "🥈", "🥉"];
-  document.getElementById("leaderboardBody").innerHTML = `
-    <table>
-      <thead><tr><th>الرتبة</th><th>الفريق</th><th>النقاط</th><th>الحالة</th></tr></thead>
-      <tbody>
-        ${sorted.map((t, idx) => `
-          <tr>
-            <td>${medals[idx] || (idx + 1)}</td>
-            <td><strong>${escapeHtml(t.name)}</strong></td>
-            <td><strong>${t.score}</strong></td>
-            <td>${state.qualifiedTeams.includes(t.id) ? "⭐ متأهل" : "مشارك"}</td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>
-  `;
-  document.getElementById("leaderboardModal").classList.add("open");
-}
-
-/* Import & Export (Excel / CSV / JSON) */
-function openImportExportModal() {
-  document.getElementById("ioModal").classList.add("open");
-}
-
-function downloadFile(filename, content, mime = "application/octet-stream") {
-  const blob = new Blob([content], { type: mime });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-function exportQuestionsExcel() {
-  const rows = state.questions.map(q => `
-    <tr>
-      <td>${escapeHtml(q.domain)}</td>
-      <td>${escapeHtml(q.type)}</td>
-      <td>${escapeHtml(sanitizeExcelCell(q.text))}</td>
-      <td>${escapeHtml(sanitizeExcelCell(q.answer || ""))}</td>
-      <td>${q.points || 2}</td>
-      <td>${escapeHtml(q.options?.[0] || "")}</td>
-      <td>${escapeHtml(q.options?.[1] || "")}</td>
-      <td>${escapeHtml(q.options?.[2] || "")}</td>
-      <td>${escapeHtml(q.options?.[3] || "")}</td>
-    </tr>
-  `).join("");
-
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-    <head><meta charset="UTF-8" /></head><body dir="rtl">
-    <table border="1">
-      <thead><tr><th>المحور</th><th>النوع</th><th>السؤال</th><th>الإجابة</th><th>النقاط</th><th>خيار 1</th><th>خيار 2</th><th>خيار 3</th><th>خيار 4</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></body></html>`;
-  downloadFile("بنك_أسئلة_المسابقة.xls", "﻿" + html, "application/vnd.ms-excel;charset=utf-8");
-}
-
-function downloadExcelTemplate() {
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-    <head><meta charset="UTF-8" /></head><body dir="rtl">
-    <table border="1">
-      <thead><tr><th>المحور</th><th>النوع (qcm/open/buzzer)</th><th>السؤال</th><th>الإجابة</th><th>النقاط</th><th>خيار 1</th><th>خيار 2</th><th>خيار 3</th><th>خيار 4</th></tr></thead>
-      <tbody>
-        <tr><td>الثقافة والذاكرة الوطنية</td><td>qcm</td><td>كم عدد أقاليم المسيرة الخضراء؟</td><td>12</td><td>2</td><td>10</td><td>12</td><td>14</td><td>16</td></tr>
-        <tr><td>العلوم والبيئة البحرية</td><td>open</td><td>ما رمز الماء الكيميائي؟</td><td>H2O</td><td>1</td><td></td><td></td><td></td><td></td></tr>
-      </tbody>
-    </table></body></html>`;
-  downloadFile("نموذج_إكسل_الأسئلة.xls", "﻿" + html, "application/vnd.ms-excel;charset=utf-8");
-}
-
-function exportStateJson() {
-  downloadFile("مسابقة_ثانوية_الوليدية.json", JSON.stringify(state, null, 2), "application/json;charset=utf-8");
-}
-
-function handleImportFile(input) {
-  const file = input.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const txt = String(reader.result || "");
-    if (file.name.toLowerCase().endsWith(".json")) {
-      try {
-        const parsed = JSON.parse(txt);
-        if (Array.isArray(parsed.questions)) {
-          state = { ...state, ...parsed };
-          saveState();
-          renderAll();
-          closeModal("ioModal");
-          showToast("تم استيراد ملف JSON بنجاح");
-        }
-      } catch (e) {
-        showToast("تعذر قراءة ملف JSON");
+  function importExcelQuestions(event) {
+    const file = event.target.files[0];
+    if (!file || typeof XLSX === "undefined") return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const wb = XLSX.read(e.target.result, { type: "binary" });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet);
+      const imported = rows
+        .filter(r => r.question)
+        .map(r => ({
+          text: String(r.question).trim(),
+          type: String(r.type || "mcq").toLowerCase() === "text" ? "text" : "mcq",
+          options: r.options ? String(r.options).split("|").map(s => s.trim()).filter(Boolean) : [],
+          answer: String(r.answer || "").trim(),
+          points: Number(r.points) || 10
+        }));
+      if (imported.length) {
+        state.questions = [...state.questions, ...imported];
+        saveState();
+        alert(`تم استيراد ${imported.length} سؤالاً بنجاح.`);
       }
+    };
+    reader.readAsBinaryString(file);
+  }
+
+  function prevQuestion() {
+    if (state.currentQIndex > 0) {
+      state.currentQIndex--;
+      state.buzzerWinner = null;
+      hiddenOptionIndices = [];
+      saveState();
+    }
+  }
+
+  function nextQuestion() {
+    if (state.currentQIndex < state.questions.length - 1) {
+      state.currentQIndex++;
+      state.buzzerWinner = null;
+      hiddenOptionIndices = [];
+      saveState();
+    }
+  }
+
+  function resetBuzzer() {
+    state.buzzerWinner = null;
+    saveState();
+  }
+
+  function awardPoints(teamName, delta) {
+    const t = state.teams.find(x => x.name === teamName);
+    if (!t) return;
+    const mult = t.doubleNext ? 2 : 1;
+    t.score += delta * mult;
+    if (delta > 0) t.doubleNext = false;
+    saveState();
+  }
+
+  function exportScoresExcel() {
+    if (typeof XLSX === "undefined") return;
+    const ws = XLSX.utils.json_to_sheet(state.teams.map(t => ({
+      "الفريق": t.name,
+      "النقط": t.score,
+      "آخر إجابة": t.answer || ""
+    })));
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "النتائج");
+    XLSX.writeFile(wb, `نتائج_المسابقة_${state.pin}.xlsx`);
+  }
+
+  function joinTeam() {
+    const pinVal = document.getElementById("playerPinInput").value.trim();
+    const teamName = document.getElementById("playerTeamInput").value.trim();
+    const statusEl = document.getElementById("joinStatus");
+
+    if (pinVal !== state.pin) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "رمز الغرفة غير مطابق للغرفة النشطة حالياً.";
+      return;
+    }
+    if (!teamName) {
+      statusEl.style.color = "#f87171";
+      statusEl.textContent = "يرجى إدخال اسم الفريق.";
       return;
     }
 
-    if (txt.includes("<table") || txt.includes("<tr")) {
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(txt, "text/html");
-      const trs = [...doc.querySelectorAll("tbody tr")];
-      const rows = trs.map(tr => [...tr.children].map(td => td.textContent.trim()).join("	"));
-      document.getElementById("bulkPasteArea").value = rows.join("
-");
-    } else {
-      document.getElementById("bulkPasteArea").value = txt;
+    let team = state.teams.find(t => t.name === teamName);
+    if (!team) {
+      team = { name: teamName, score: 0, answer: "", doubleNext: false, usedDouble: false, usedFifty: false };
+      state.teams.push(team);
     }
-    showToast("تم تحميل محتوى الملف — اختر إضافة أو استبدال");
-  };
-  reader.readAsText(file, "UTF-8");
-}
+    currentPlayerTeam = team.name;
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = `تم الانضمام بنجاح إلى الغرفة ${state.pin} باسم: ${team.name}`;
+    document.getElementById("playerArena").classList.remove("hidden");
+    saveState();
+  }
 
-function importPastedRows(replaceExisting) {
-  const raw = document.getElementById("bulkPasteArea").value.trim();
-  if (!raw) return showToast("لا توجد بيانات للاستيراد");
+  function triggerBuzzer() {
+    if (!currentPlayerTeam) return;
+    if (!state.buzzerWinner) {
+      state.buzzerWinner = currentPlayerTeam;
+      saveState();
+    }
+  }
 
-  const lines = raw.split(/
-?
-/).map(l => l.trim()).filter(Boolean);
-  const imported = [];
+  function useDoublePoints() {
+    const t = state.teams.find(x => x.name === currentPlayerTeam);
+    if (!t || t.usedDouble) return;
+    t.usedDouble = true;
+    t.doubleNext = true;
+    saveState();
+  }
 
-  lines.forEach((line, idx) => {
-    const sep = line.includes("	") ? "	" : (line.includes(";") ? ";" : ",");
-    const cols = line.split(sep).map(c => c.trim());
-    if (idx === 0 && (cols[0] === "المحور" || cols[2] === "السؤال")) return;
-    if (!cols[2]) return;
+  function useFiftyFifty() {
+    const q = state.questions[state.currentQIndex];
+    const t = state.teams.find(x => x.name === currentPlayerTeam);
+    if (!t || t.usedFifty || !q || q.type !== "mcq") return;
+    t.usedFifty = true;
+    const wrongIndices = q.options
+      .map((opt, idx) => ({ opt, idx }))
+      .filter(item => item.opt !== q.answer)
+      .map(item => item.idx)
+      .slice(0, 2);
+    hiddenOptionIndices = wrongIndices;
+    saveState();
+  }
 
-    const domain = cols[0] || state.domains[0] || "عام";
-    if (!state.domains.includes(domain)) state.domains.push(domain);
+  function submitAnswer(ans) {
+    const t = state.teams.find(x => x.name === currentPlayerTeam);
+    if (!t) return;
+    t.answer = ans;
+    saveState();
+  }
 
-    const rawType = (cols[1] || "qcm").toLowerCase();
-    const type = ["qcm", "open", "buzzer"].includes(rawType) ? rawType : "qcm";
-    const text = cols[2];
-    const answer = cols[3] || "";
-    const points = parseInt(cols[4], 10) || 2;
-    const options = [cols[5], cols[6], cols[7], cols[8]].filter(Boolean);
+  function renderHost() {
+    const q = state.questions[state.currentQIndex];
+    document.getElementById("hostQuestionBox").innerHTML = q
+      ? `<p><strong>السؤال (${state.currentQIndex + 1}/${state.questions.length}) [${q.points} نقط]:</strong> ${q.text}</p>
+         <p style="color:#34d399; font-size:0.9rem;">الإجابة النموذجية: ${q.answer || "—"}</p>`
+      : "<p>لا توجد أسئلة بعد.</p>";
 
-    imported.push({
-      id: "q_imp_" + Date.now() + "_" + idx,
-      domain, type, text, answer, points, options, time: 30, done: false
+    const tbody = document.getElementById("teamsTableBody");
+    tbody.innerHTML = "";
+    state.teams.forEach(t => {
+      const tr = document.createElement("tr");
+      const buzzTag = state.buzzerWinner === t.name ? "🔔 ضغط أولاً!" : "—";
+      const dblTag = t.doubleNext ? " ⚡x2" : "";
+      tr.innerHTML = `
+        <td><strong>${t.name}</strong>${dblTag}</td>
+        <td>${buzzTag}</td>
+        <td>${t.answer || "—"}</td>
+        <td><strong>${t.score}</strong></td>
+        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn-primary" style="padding:6px 10px;" onclick="awardPoints('${t.name.replace(/'/g, "\'")}', ${q ? q.points : 10})">+${q ? q.points : 10}</button>
+          <button class="btn-danger" style="padding:6px 10px;" onclick="awardPoints('${t.name.replace(/'/g, "\'")}', -5)">-5</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
     });
-  });
-
-  if (!imported.length) return showToast("لم يتم العثور على أسئلة صالحة");
-  state.questions = replaceExisting ? imported : [...state.questions, ...imported];
-  saveState();
-  renderAll();
-  closeModal("ioModal");
-  showToast(`تم استيراد ${imported.length} سؤالاً بنجاح`);
-}
-
-/* Stats & Results Excel */
-function openStatsModal() {
-  const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-  const domHeaders = state.domains.map(d => `<th>${escapeHtml(d)}</th>`).join("");
-  const rows = sorted.map((t, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(t.name)}</td>
-      ${state.domains.map(d => `<td>${t.domainHits?.[d] || 0}</td>`).join("")}
-      <td><strong>${t.score}</strong></td>
-    </tr>
-  `).join("");
-
-  document.getElementById("statsTableWrap").innerHTML = `
-    <table>
-      <thead><tr><th>الرتبة</th><th>الفريق</th>${domHeaders}<th>المجموع</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table>
-  `;
-  document.getElementById("statsModal").classList.add("open");
-}
-
-function exportResultsExcel() {
-  const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-  const rows = sorted.map((t, i) => `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${escapeHtml(t.name)}</td>
-      ${state.domains.map(d => `<td>${t.domainHits?.[d] || 0}</td>`).join("")}
-      <td>${t.score}</td>
-    </tr>
-  `).join("");
-
-  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-    <head><meta charset="UTF-8" /></head><body dir="rtl">
-    <h3>نتائج ${escapeHtml(state.title)} — ${escapeHtml(state.school)}</h3>
-    <table border="1">
-      <thead><tr><th>الرتبة</th><th>الفريق</th>${state.domains.map(d => `<th>${escapeHtml(d)}</th>`).join("")}<th>المجموع</th></tr></thead>
-      <tbody>${rows}</tbody>
-    </table></body></html>`;
-  downloadFile("نتائج_المسابقة_المدرسية.xls", "﻿" + html, "application/vnd.ms-excel;charset=utf-8");
-}
-
-/* Podium & Certificate */
-function openPodiumModal() {
-  document.getElementById("certMembersInput").value = state.certMembers || "";
-  renderCertificate();
-  document.getElementById("podiumModal").classList.add("open");
-}
-
-function renderCertificate() {
-  state.certMembers = document.getElementById("certMembersInput").value;
-  const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-  const winner = sorted[0] || { name: "الفريق المتوج", score: 0 };
-
-  document.getElementById("certificateCard").innerHTML = `
-    <div style="font-size:0.95rem; color:#6b7280;">${escapeHtml(state.school)}</div>
-    <h2>شهادة تقدير واستحقاق</h2>
-    <p style="font-size:1.1rem; margin:12px 0;">تمنح إدارة ومنظمو <strong>«${escapeHtml(state.title)}»</strong> هذه الشهادة تقديراً للتميز والفوز بالمركز الأول لـ:</p>
-    <div style="font-size:1.65rem; font-weight:800; color:#0f766e; margin:10px 0;">${escapeHtml(winner.name)}</div>
-    <div style="font-size:1rem; color:#374151; margin-bottom:12px;">الأعضاء: <strong>${escapeHtml(state.certMembers || "—")}</strong></div>
-    <div style="font-size:1.1rem; font-weight:700; color:#b45309;">الرصيد النهائي: ${winner.score} نقطة</div>
-  `;
-}
-
-/* Helpers */
-function openModal(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.classList.add("open");
-  if (id === "qrModal") renderQrModal();
-}
-function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
-function toggleFullscreen() {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-  else document.exitFullscreen?.();
-}
-function printSection(id) {
-  window.print();
-}
-function shuffleArray(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
-function fullResetAll() {
-  if (!confirm("هل أنت متأكد من إعادة ضبط كافة البيانات والأسئلة والنتائج؟")) return;
-  stopTimer();
-  const oldPin = state.pin;
-  const keptUrl = getEffectiveFirebaseUrl();
-  const keptBase = state.customBaseUrl || "";
-  localStorage.removeItem(STORAGE_KEY);
-  state = createDefaultState();
-  state.pin = oldPin;
-  state.firebaseUrl = keptUrl;
-  state.customBaseUrl = keptBase;
-  saveState(true, true);
-  renderAll();
-  closeModal("settingsModal");
-  showToast("تمت إعادة الضبط الشاملة مع الحفاظ على رمز الغرفة الحالي");
-}
-function escapeHtml(s) {
-  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
-}
-function escapeJs(s) {
-  return String(s ?? "").replace(/\/g, "\\").replace(/'/g, "\'");
-}
-function sanitizeExcelCell(val) {
-  const str = String(val ?? "");
-  if (/^[=+\-@	
-]/.test(str)) {
-    return "'" + str;
-  }
-  return str;
-}
-
-/* Contestant Simplified Mode & Live Sync */
-let isContestantView = false;
-let contestantTeamId = null;
-let firebasePollTimer = null;
-
-function getTargetRoomPin() {
-  const params = new URLSearchParams(window.location.search);
-  return params.get("join") || state.pin;
-}
-
-async function fetchRemoteRoomSnapshot(pin) {
-  if (!pin || !getEffectiveFirebaseUrl()) return null;
-  const base = getEffectiveFirebaseUrl().replace(/\/+$/, "");
-  try {
-    const res = await fetch(`${base}/quiz_rooms/${pin}.json`, { cache: "no-store" });
-    if (!res.ok) return null;
-    const remote = await res.json();
-    if (!remote || typeof remote !== "object") return null;
-    return remote;
-  } catch (e) {
-    return null;
-  }
-}
-
-function detectContestantMode() {
-  const params = new URLSearchParams(window.location.search);
-  const joinPin = params.get("join");
-  const role = params.get("role");
-  const enabledBySupervisor = (state.contestantModeEnabled !== false);
-  if (joinPin || role === "contestant") {
-    isContestantView = true;
-    const pin = joinPin || state.pin;
-    if (joinPin) state.pin = joinPin;
-    const savedTeam = localStorage.getItem("oualidia_qr_registered_team_" + pin) || localStorage.getItem("oualidia_contestant_team_" + pin);
-    contestantTeamId = savedTeam || null;
-    document.body.classList.add("contestant-mode");
-    if (!enabledBySupervisor) {
-      fetchRemoteRoomSnapshot(pin).then(remote => {
-        if (remote && remote.contestantModeEnabled !== false) {
-          mergeRemoteState(remote);
-          renderContestantView();
-        } else {
-          exitContestantMode(false);
-        }
-      });
-    }
-    startRemoteSyncLoop(pin);
-    renderContestantView();
-  } else {
-    exitContestantMode(false);
-  }
-}
-
-function exitContestantMode(cleanUrl = false) {
-  isContestantView = false;
-  clearInterval(firebasePollTimer);
-  document.body.classList.remove("contestant-mode");
-  if (cleanUrl) {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("join");
-    url.searchParams.delete("role");
-    window.history.replaceState({}, "", url.toString());
-  }
-  renderAll();
-}
-
-function selectContestantTeam(teamId) {
-  contestantTeamId = teamId;
-  const pin = getTargetRoomPin();
-  localStorage.setItem("oualidia_contestant_team_" + pin, teamId);
-  const t = state.teams.find(item => item.id === teamId);
-  if (t) {
-    t.connected = true;
-    t.lastFeedback = "انضم عبر الهاتف";
-    const inp = document.getElementById("cCustomTeamInput");
-    if (inp && document.activeElement !== inp) inp.value = t.name;
-    pushContestantUpdate(pin);
-  }
-  renderContestantView();
-}
-
-function normalizeTeamName(name) {
-  return String(name || "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .replace(/[إأآا]/g, "ا")
-    .replace(/ى/g, "ي")
-    .replace(/ة/g, "ه")
-    .toLowerCase();
-}
-
-function isDuplicateTeamName(candidateName, excludeTeamId = null) {
-  const normCandidate = normalizeTeamName(candidateName);
-  if (!normCandidate) return false;
-  return (state.teams || []).some(t => {
-    if (excludeTeamId && t.id === excludeTeamId) return false;
-    return normalizeTeamName(t.name) === normCandidate;
-  });
-}
-
-function registerContestantTeamName() {
-  const inp = document.getElementById("cCustomTeamInput");
-  const newName = (inp?.value || "").trim().replace(/\s+/g, " ");
-  if (!newName) {
-    showToast("يرجى كتابة اسم الفريق أولاً");
-    return;
-  }
-  const pin = getTargetRoomPin();
-  const deviceTeamKey = "oualidia_qr_registered_team_" + pin;
-  const myRegisteredId = localStorage.getItem(deviceTeamKey);
-  let team = myRegisteredId ? state.teams.find(item => item.id === myRegisteredId) : null;
-
-  if (isDuplicateTeamName(newName, team ? team.id : null)) {
-    showToast("هذا الاسم مستعمل بالفعل من طرف فريق آخر، يرجى اختيار اسم مختلف");
-    if (inp) {
-      inp.focus();
-      inp.select();
-    }
-    return;
   }
 
-  if (team) {
-    team.name = newName;
-    team.connected = true;
-    team.lastFeedback = "متصل باسم: " + newName;
-    contestantTeamId = team.id;
-  } else {
-    const newId = "t_qr_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
-    team = {
-      id: newId,
-      name: newName,
-      score: 0,
-      roundScores: [0, 0, 0],
-      domainHits: {},
-      jokers: { double: false, fifty: false, audience: false },
-      armedDouble: false,
-      connected: true,
-      lastFeedback: "انضم عبر QR"
-    };
-    state.teams.push(team);
-    contestantTeamId = newId;
-  }
+  function renderPlayer() {
+    if (!currentPlayerTeam) return;
+    const t = state.teams.find(x => x.name === currentPlayerTeam);
+    if (!t) return;
 
-  if (!state.responses) state.responses = {};
-  if (!state.responses[team.id] && state.activeQuestionId) {
-    const q = state.questions.find(item => item.id === state.activeQuestionId);
-    state.responses[team.id] = {
-      questionId: state.activeQuestionId,
-      sessionId: state.stageSessionId || "",
-      answer: "",
-      shuffledOptions: q && q.type === "qcm" ? shuffleArray([...q.options]) : [],
-      timeSec: null,
-      graded: false
-    };
-  }
+    document.getElementById("activeTeamTitle").textContent = `الفريق: ${t.name}`;
+    document.getElementById("activeRoomPill").textContent = `الغرفة: ${state.pin}`;
+    document.getElementById("playerScoreBadge").textContent = `${t.score} نقطة${t.doubleNext ? " (x2 نشط)" : ""}`;
 
-  localStorage.setItem(deviceTeamKey, contestantTeamId);
-  localStorage.setItem("oualidia_contestant_team_" + pin, contestantTeamId);
-  sendContestantAction(pin, { type: "REGISTER_TEAM", team });
-  renderContestantView();
-  showToast("تم تسجيل اسم الفريق وعرضه على الشاشة الرئيسية");
-}
+    document.getElementById("buzzerStatus").textContent = state.buzzerWinner
+      ? (state.buzzerWinner === t.name ? "🎉 أنت أول من ضغط الجرس!" : `🔔 ضغط الجرس فريق: ${state.buzzerWinner}`)
+      : "الجرس متاح للضغط";
 
-let lastLocalWriteTs = 0;
+    document.getElementById("btnDoublePts").disabled = t.usedDouble;
+    document.getElementById("btnFiftyFifty").disabled = t.usedFifty;
 
-function stampStateChange() {
-  lastLocalWriteTs = Date.now();
-  state.updatedAt = lastLocalWriteTs;
-}
-
-function mergeRemoteState(remote, forceSync = false) {
-  if (!remote || typeof remote !== "object") return false;
-  if (!forceSync && typeof remote.updatedAt === "number" && remote.updatedAt < lastLocalWriteTs - 250) {
-    return false;
-  }
-
-  const activeQBefore = state.activeQuestionId;
-  const sessionBefore = state.stageSessionId;
-  const remoteActiveQ = Object.prototype.hasOwnProperty.call(remote, "activeQuestionId") ? remote.activeQuestionId : state.activeQuestionId;
-  const remoteSessionId = Object.prototype.hasOwnProperty.call(remote, "stageSessionId") ? remote.stageSessionId : state.stageSessionId;
-  const remoteQOpen = Object.prototype.hasOwnProperty.call(remote, "questionOpen") ? Boolean(remote.questionOpen) : Boolean(state.questionOpen);
-
-  // If active question or stage session changed, drop stale responses from previous question/session
-  const stageChanged = (remoteActiveQ !== activeQBefore) || (Boolean(remoteSessionId && sessionBefore && remoteSessionId !== sessionBefore));
-
-  const mergedTeams = Array.isArray(remote.teams) ? remote.teams : state.teams;
-  const validTeamIds = new Set(mergedTeams.map(t => t.id));
-  const mergedResponses = (!stageChanged && remote.responses && typeof remote.responses === "object") ? { ...remote.responses } : {};
-  Object.keys(mergedResponses).forEach(tid => {
-    const rObj = mergedResponses[tid];
-    if (!validTeamIds.has(tid) || !isValidResponseForActiveStage(rObj, remoteActiveQ, remoteSessionId)) {
-      delete mergedResponses[tid];
-    }
-  });
-
-  let mergedBuzzer = stageChanged ? null : remote.buzzerLockedBy;
-  let mergedBuzzerTs = stageChanged ? null : (remote.buzzerPressedAt || null);
-  if (mergedBuzzer && (!validTeamIds.has(mergedBuzzer) || !mergedResponses[mergedBuzzer])) {
-    mergedBuzzer = null;
-    mergedBuzzerTs = null;
-  }
-  if (!stageChanged && window._localBuzzLock && Date.now() < window._localBuzzLock.until && validTeamIds.has(window._localBuzzLock.teamId)) {
-    if (!remote.buzzerPressedAt || remote.buzzerPressedAt <= window._localBuzzLock.pressTs) {
-      mergedBuzzer = window._localBuzzLock.teamId;
-      mergedBuzzerTs = window._localBuzzLock.pressTs;
-    }
-  }
-
-  const nextState = {
-    ...state,
-    ...remote,
-    activeQuestionId: remoteActiveQ,
-    stageSessionId: remoteSessionId,
-    questionOpen: remoteQOpen,
-    buzzerLockedBy: mergedBuzzer,
-    buzzerPressedAt: mergedBuzzerTs,
-    teams: mergedTeams,
-    questions: Array.isArray(remote.questions) ? remote.questions : state.questions,
-    domains: Array.isArray(remote.domains) ? remote.domains : state.domains,
-    responses: mergedResponses
-  };
-
-  // Detect meaningful change using lightweight fields rather than stringifying huge base64 images/logos
-  const prevSig = `${activeQBefore}|${sessionBefore}|${state.questionOpen}|${state.timeExpired}|${state.openAnswersRevealed}|${state.buzzerLockedBy}|${state.buzzerPressedAt}|${state.teams.map(t => `${t.id}:${t.name}:${t.score}:${t.connected}:${t.lastFeedback}`).join(",")}|${Object.entries(state.responses || {}).map(([k, v]) => `${k}:${v?.questionId}:${v?.sessionId}:${v?.answer}`).join(",")}`;
-  const nextSig = `${nextState.activeQuestionId}|${nextState.stageSessionId}|${nextState.questionOpen}|${nextState.timeExpired}|${nextState.openAnswersRevealed}|${nextState.buzzerLockedBy}|${nextState.buzzerPressedAt}|${nextState.teams.map(t => `${t.id}:${t.name}:${t.score}:${t.connected}:${t.lastFeedback}`).join(",")}|${Object.entries(nextState.responses || {}).map(([k, v]) => `${k}:${v?.questionId}:${v?.sessionId}:${v?.answer}`).join(",")}`;
-
-  state = nextState;
-  persistLocalNow();
-  return prevSig !== nextSig;
-}
-
-async function sendContestantAction(pin, actionPayload) {
-  stampStateChange();
-  persistLocalNow();
-  if (channel) channel.postMessage({ type: "STATE_UPDATE", state });
-
-  if (!getEffectiveFirebaseUrl()) return;
-  const base = getEffectiveFirebaseUrl().replace(/\/+$/, "");
-  const actionId = "act_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-  try {
-    const r1 = await fetch(`${base}/quiz_rooms/${pin}/actions/${actionId}.json`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...actionPayload, ts: Date.now() })
-    });
-    const r2 = await fetch(`${base}/quiz_rooms/${pin}.json`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        teams: state.teams,
-        responses: state.responses,
-        buzzerLockedBy: state.buzzerLockedBy,
-        buzzerPressedAt: state.buzzerPressedAt || Date.now(),
-        updatedAt: state.updatedAt
-      })
-    });
-    if (isContestantView) {
-      const syncEl = document.getElementById("cSyncStatus");
-      if (syncEl) {
-        if (r1.ok && r2.ok) {
-          syncEl.textContent = "☁️ تم الإرسال للمشرف";
-        } else {
-          syncEl.textContent = `⚠️ خطأ إرسال (${r1.status}/${r2.status})`;
-        }
-      }
-    }
-  } catch (e) {
-    if (isContestantView) {
-      const syncEl = document.getElementById("cSyncStatus");
-      if (syncEl) syncEl.textContent = "❌ تعذر الاتصال بالخادم";
-    }
-  }
-}
-
-async function applyIncomingActions(pin, actionsObj) {
-  if (!actionsObj || typeof actionsObj !== "object") return false;
-  const entries = Object.entries(actionsObj)
-    .filter(([, v]) => v && typeof v === "object")
-    .sort((a, b) => (a[1].ts || 0) - (b[1].ts || 0));
-
-  if (!entries.length) return false;
-  let mutated = false;
-
-  for (const [, act] of entries) {
-    // Ignore stale actions belonging to a different or closed question/session
-    if ((act.type === "BUZZ" || act.type === "ANSWER") && state.activeQuestionId) {
-      if (act.questionId && act.questionId !== state.activeQuestionId) {
-        continue;
-      }
-      if (act.sessionId && state.stageSessionId && act.sessionId !== state.stageSessionId) {
-        continue;
-      }
+    const q = state.questions[state.currentQIndex];
+    const area = document.getElementById("playerQuestionArea");
+    if (!q) {
+      area.innerHTML = "<p>بانتظار السؤال التالي من المنشّط...</p>";
+      return;
     }
 
-    if (act.type === "REGISTER_TEAM" && act.team) {
-      const existingById = state.teams.find(t => t.id === act.team.id);
-      if (existingById) {
-        if (!isDuplicateTeamName(act.team.name, existingById.id)) {
-          existingById.name = act.team.name;
-          existingById.connected = true;
-          existingById.lastFeedback = "متصل باسم: " + act.team.name;
-          mutated = true;
-        }
-      } else if (!isDuplicateTeamName(act.team.name, null)) {
-        state.teams.push({
-          ...act.team,
-          score: Number(act.team.score) || 0,
-          connected: true
-        });
-        if (!state.responses) state.responses = {};
-        if (!state.responses[act.team.id] && state.activeQuestionId) {
-          const q = state.questions.find(item => item.id === state.activeQuestionId);
-          state.responses[act.team.id] = {
-            questionId: state.activeQuestionId,
-            sessionId: state.stageSessionId || "",
-            answer: "",
-            shuffledOptions: q && q.type === "qcm" ? shuffleArray([...q.options]) : [],
-            timeSec: null,
-            graded: false
-          };
-        }
-        mutated = true;
-      }
-    } else if (act.type === "BUZZ" && act.teamId) {
-      const targetQId = state.activeQuestionId || act.questionId || "";
-      const incomingTs = act.pressTs || act.ts || Date.now();
-      const existingWinnerTs = state.buzzerPressedAt || (state.buzzerLockedBy ? (state.responses?.[state.buzzerLockedBy]?.pressTs || Infinity) : Infinity);
-      const canClaim = (!state.buzzerLockedBy || incomingTs < existingWinnerTs) && !state.timeExpired;
-      if (canClaim) {
-        if (targetQId) state.activeQuestionId = targetQId;
-        state.buzzerLockedBy = act.teamId;
-        state.buzzerPressedAt = incomingTs;
-        if (!state.responses) state.responses = {};
-        state.responses[act.teamId] = {
-          questionId: targetQId,
-          sessionId: act.sessionId || state.stageSessionId || "",
-          answer: "⚡ ضغط أسرع",
-          shuffledOptions: [],
-          timeSec: act.timeSec ?? 0,
-          pressTs: incomingTs,
-          graded: false
-        };
-        let team = state.teams.find(t => t.id === act.teamId);
-        if (!team && act.teamName && !isDuplicateTeamName(act.teamName, null)) {
-          team = {
-            id: act.teamId,
-            name: act.teamName.trim(),
-            score: 0,
-            roundScores: [0, 0, 0],
-            domainHits: {},
-            jokers: { double: false, fifty: false, audience: false },
-            armedDouble: false,
-            connected: true,
-            lastFeedback: ""
-          };
-          state.teams.push(team);
-        } else if (team && act.teamName && !/^t_[a-zA-Z0-9_]+$/.test(String(act.teamName).trim()) && !isDuplicateTeamName(act.teamName, team.id)) {
-          team.name = act.teamName.trim();
-        }
-        if (!team) {
-          continue;
-        }
-        team.connected = true;
-        team.lastFeedback = `⚡ الأسرع (${act.timeSec ?? 0}ث)`;
-        mutated = true;
-        triggerSupervisorBuzzerAlert(act.teamId, act.timeSec ?? 0);
-      }
-    } else if (act.type === "ANSWER" && act.teamId) {
-      if (state.questionOpen && !state.timeExpired && state.activeQuestionId) {
-        if (!state.responses) state.responses = {};
-        const prevR = isValidResponseForActiveStage(state.responses[act.teamId], state.activeQuestionId, state.stageSessionId)
-          ? state.responses[act.teamId]
-          : {};
-        state.responses[act.teamId] = {
-          ...prevR,
-          questionId: state.activeQuestionId,
-          sessionId: state.stageSessionId || "",
-          answer: act.answer,
-          timeSec: act.timeSec ?? 0,
-          graded: false
-        };
-        const team = state.teams.find(t => t.id === act.teamId);
-        if (team) team.lastFeedback = `تم تحديث الإجابة (${act.timeSec ?? 0}ث)`;
-        mutated = true;
-      }
-    }
-  }
-
-  if (mutated) {
-    stampStateChange();
-    persistLocalNow();
-    if (channel) channel.postMessage({ type: "STATE_UPDATE", state });
-    if (getEffectiveFirebaseUrl()) {
-      const base = getEffectiveFirebaseUrl().replace(/\/+$/, "");
-      try {
-        await fetch(`${base}/quiz_rooms/${pin}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(state)
-        });
-      } catch (e) {}
-    }
-  }
-  if (getEffectiveFirebaseUrl()) {
-    const base = getEffectiveFirebaseUrl().replace(/\/+$/, "");
-    for (const [actKey] of entries) {
-      try {
-        await fetch(`${base}/quiz_rooms/${pin}/actions/${encodeURIComponent(actKey)}.json`, { method: "DELETE" });
-      } catch (e) {}
-    }
-  }
-
-  return mutated;
-}
-
-async function pushContestantUpdate(pin) {
-  stampStateChange();
-  persistLocalNow();
-  if (channel) channel.postMessage({ type: "STATE_UPDATE", state });
-  if (getEffectiveFirebaseUrl()) {
-    const base = getEffectiveFirebaseUrl().replace(/\/+$/, "");
-    try {
-      await fetch(`${base}/quiz_rooms/${pin}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(state)
-      });
-    } catch (e) {}
-  }
-}
-
-let supervisorPollTimer = null;
-let _supPollBusy = false;
-let _pendingRenderRaf = null;
-
-function scheduleRenderAll(forceStage = false) {
-  if (_pendingRenderRaf !== null) return;
-  _pendingRenderRaf = requestAnimationFrame(() => {
-    _pendingRenderRaf = null;
-    renderAll();
-    renderSim();
-    if (forceStage || document.getElementById("stageModal")?.classList.contains("open")) {
-      renderStageLive();
-    }
-  });
-}
-
-function startSupervisorSyncLoop() {
-  clearInterval(supervisorPollTimer);
-  const pollSup = async () => {
-    if (_supPollBusy || isContestantView || !getEffectiveFirebaseUrl()) return;
-    if (state.syncMode && state.syncMode !== "firebase") return;
-    if (Date.now() - (lastLocalWriteTs || 0) < 160) return;
-    _supPollBusy = true;
-    const base = getEffectiveFirebaseUrl().replace(/\/+$/, "");
-    try {
-      const actRes = await fetch(`${base}/quiz_rooms/${state.pin}/actions.json`, { cache: "no-store" });
-      if (actRes.ok) {
-        const actionsObj = await actRes.json();
-        const hadActions = await applyIncomingActions(state.pin, actionsObj);
-        if (hadActions) {
-          scheduleRenderAll();
-          return;
-        }
-      }
-      const res = await fetch(`${base}/quiz_rooms/${state.pin}.json`, { cache: "no-store" });
-      if (res.ok) {
-        const remote = await res.json();
-        if (remote && typeof remote === "object") {
-          const prevBuzzer = state.buzzerLockedBy;
-          const changed = mergeRemoteState(remote);
-          if (state.buzzerLockedBy && state.buzzerLockedBy !== prevBuzzer) {
-            const bSec = state.responses?.[state.buzzerLockedBy]?.timeSec ?? null;
-            triggerSupervisorBuzzerAlert(state.buzzerLockedBy, bSec);
-          }
-          if (changed) {
-            scheduleRenderAll();
-          }
-        }
-      }
-    } catch (e) {} finally {
-      _supPollBusy = false;
-    }
-  };
-  supervisorPollTimer = setInterval(pollSup, 350);
-}
-
-function startRemoteSyncLoop(pin) {
-  clearInterval(firebasePollTimer);
-  const poll = async (force = false) => {
-    if (!isContestantView) return;
-    const activeEl = document.activeElement;
-    const isTyping = Boolean(activeEl && (activeEl.id === "cCustomTeamInput" || activeEl.id === "cOpenAnswerInput"));
-    if (getEffectiveFirebaseUrl()) {
-      const remote = await fetchRemoteRoomSnapshot(pin);
-      if (remote) {
-        const prevQ = state.activeQuestionId;
-        const prevOpen = state.questionOpen;
-        const prevSession = state.stageSessionId;
-        if (!remote.questionOpen && !remote.buzzerLockedBy && !force) {
-          remote.activeQuestionId = null;
-          remote.stageSessionId = null;
-          remote.responses = {};
-        }
-        const changed = mergeRemoteState(remote, force);
-        const stageChanged = (prevQ !== state.activeQuestionId) || (prevOpen !== state.questionOpen) || (prevSession !== state.stageSessionId);
-        if (remote.contestantModeEnabled === false) {
-          exitContestantMode(false);
-        } else if ((changed || stageChanged || force) && !isTyping) {
-          renderContestantView();
-        }
-      }
-    }
-  };
-  renderContestantView();
-  (async () => {
-    if (!isContestantView || !getEffectiveFirebaseUrl()) return;
-    const remote = await fetchRemoteRoomSnapshot(pin);
-    if (remote) {
-      if (!remote.questionOpen && !remote.buzzerLockedBy) {
-        remote.activeQuestionId = null;
-        remote.stageSessionId = null;
-        remote.responses = {};
-      }
-      mergeRemoteState(remote, true);
-      if (remote.contestantModeEnabled === false) {
-        exitContestantMode(false);
-      } else {
-        renderContestantView();
-      }
-    }
-  })();
-  firebasePollTimer = setInterval(() => poll(false), 300);
-}
-
-function getQuestionResponse(teamId, questionId) {
-  if (!teamId || !questionId || !state.responses || typeof state.responses !== "object") return {};
-  const r = state.responses[teamId];
-  if (!isValidResponseForActiveStage(r, questionId, state.stageSessionId)) {
-    return { questionId, sessionId: state.stageSessionId || "", answer: "", shuffledOptions: [], timeSec: null, graded: false };
-  }
-  return r;
-}
-
-function resolveTeamDisplayName(teamId, fallbackName = "") {
-  if (fallbackName && !/^t_[a-zA-Z0-9_]+$/.test(String(fallbackName).trim())) {
-    return String(fallbackName).trim();
-  }
-  const found = (state.teams || []).find(t => t.id === teamId);
-  if (found && found.name) return found.name;
-  if (teamId === "t_1") return "فريق المسيرة";
-  if (teamId === "t_2") return "فريق الأمل";
-  if (teamId === "t_3") return "فريق التحدي";
-  if (teamId === "t_4") return "فريق النجاح";
-  return fallbackName || "فريق مشارك";
-}
-
-function renderContestantView() {
-  if (!isContestantView) return;
-  const activeEl = document.activeElement;
-  if (activeEl && (activeEl.id === "cCustomTeamInput" || activeEl.id === "cOpenAnswerInput")) {
-    return;
-  }
-  document.body.className = "contestant-mode " + (state.theme || "");
-  const pin = getTargetRoomPin();
-  document.getElementById("cSchoolTitle").textContent = state.school || "ثانوية الوليدية الإعدادية";
-  document.getElementById("cPinBadge").textContent = pin;
-  document.getElementById("cSyncStatus").textContent = getEffectiveFirebaseUrl() ? "☁️ مزامنة مباشرة" : "📱 محلي / متصفح";
-
-  const myRegId = localStorage.getItem("oualidia_qr_registered_team_" + pin) || contestantTeamId;
-  const team = myRegId ? state.teams.find(t => t.id === myRegId) : null;
-  if (team) {
-    contestantTeamId = team.id;
-  } else if (myRegId && Array.isArray(state.teams) && state.teams.length > 0) {
-    contestantTeamId = null;
-  }
-
-  const teamBox = document.getElementById("cTeamSelectBox");
-  if (team) {
-    teamBox.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:var(--bg-card-2); padding:10px 14px; border-radius:12px; border:1px solid var(--border);">
-        <div style="font-weight:800; font-size:1rem;">فريقك: <span style="color:var(--accent-2);">${escapeHtml(team.name)}</span></div>
-        <div style="font-weight:700; font-size:0.92rem; color:var(--accent-2);">الرصيد: ${team.score} نقطة</div>
-      </div>
-    `;
-  } else {
-    teamBox.innerHTML = `
-      <label style="margin-top:0;">اكتب اسم فريقك بعد مسح QR:</label>
-      <div style="display:flex; gap:8px; margin-top:6px;">
-        <input type="text" id="cCustomTeamInput" placeholder="اكتب اسم فريقك هنا..." />
-        <button class="primary" type="button" onclick="registerContestantTeamName()" style="white-space:nowrap;">تأكيد الاسم</button>
-      </div>
-      <div style="margin-top:10px; font-size:0.86rem; color:var(--text-muted);" id="cTeamScoreBox">يرجى كتابة اسم فريقك أعلاه والضغط على تأكيد الاسم</div>
-    `;
-  }
-
-  const stage = document.getElementById("cStageArea");
-  const hasActiveStageQuestion = Boolean(state.activeQuestionId && (state.questionOpen || state.buzzerLockedBy));
-  const q = hasActiveStageQuestion ? state.questions.find(item => item.id === state.activeQuestionId) : null;
-  const resp = (team && q) ? getQuestionResponse(team.id, q.id) : {};
-
-  if (!q || (!state.questionOpen && q.type !== "buzzer")) {
-    stage.innerHTML = `
-      <div style="text-align:center; padding:26px 14px; background:var(--bg-card-2); border-radius:14px;">
-        <div style="font-size:1.6rem; margin-bottom:8px;">⏳</div>
-        <div style="font-weight:700;">في انتظار فتح السؤال من شاشة المسابقة...</div>
-        <div style="font-size:0.82rem; color:var(--text-muted); margin-top:6px;">${escapeHtml(team?.lastFeedback || "تأكد من كتابة اسم فريقك وتأكيده أعلاه")}</div>
-      </div>
-    `;
-    return;
-  }
-
-  let bodyHtml = `<div class="contestant-q">${escapeHtml(sanitizeExcelCell(q.text))}</div>`;
-
-  if (q.type === "buzzer") {
-    const locked = Boolean(state.buzzerLockedBy);
-    const isMe = team && state.buzzerLockedBy === team.id;
-    const fastestTeam = locked ? state.teams.find(t => t.id === state.buzzerLockedBy) : null;
-    const fastestLabel = locked ? resolveTeamDisplayName(state.buzzerLockedBy, fastestTeam?.name || "") : "";
-    bodyHtml += `
-      ${locked ? `<div style="padding:10px 12px; margin-bottom:10px; border-radius:10px; background:rgba(16,185,129,0.2); border:1px solid #10b981; font-weight:800; text-align:center;">⚡ الأسرع ضغطاً: ${escapeHtml(fastestLabel)}</div>` : ""}
-      <button type="button" class="buzzer-big-btn" ${locked || !team ? "disabled" : ""} onclick="contestantBuzz()">
-        ${isMe ? "⚡ أنت الأسرع!" : locked ? "⚡ تم تسجيل الأسرع" : "⚡ اضغط الآن!"}
-      </button>
-    `;
-  } else if (q.type === "qcm") {
-    const opts = (resp.shuffledOptions && resp.shuffledOptions.length) ? resp.shuffledOptions : (q.options || []);
-    const canEdit = Boolean(state.questionOpen && !state.timeExpired && team);
-    const editingThis = Boolean(window._editingContestantAnswer && canEdit);
-    if (resp.answer && !editingThis) {
-      bodyHtml += `<div style="padding:14px; background:rgba(16,185,129,0.2); border-radius:12px; text-align:center;">
-        ✅ تم تسجيل إجابتك: <strong>${escapeHtml(resp.answer)}</strong>
-        ${canEdit ? `<div style="margin-top:10px;"><button type="button" onclick="window._editingContestantAnswer=true; renderContestantView();">✏️ تعديل الإجابة</button></div>` : ""}
-      </div>`;
+    if (q.type === "mcq") {
+      const optsHtml = q.options.map((opt, idx) => {
+        const isHidden = hiddenOptionIndices.includes(idx);
+        const isSelected = t.answer === opt;
+        return `<button class="option-btn ${isHidden ? "hidden-opt" : ""} ${isSelected ? "selected" : ""}" onclick="submitAnswer('${opt.replace(/'/g, "\'")}')">${opt}</button>`;
+      }).join("");
+      area.innerHTML = `<h4>${q.text} (${q.points} نقط)</h4><div class="options-grid">${optsHtml}</div>`;
     } else {
-      bodyHtml += opts.map((opt, idx) => `
-        <button type="button" class="phone-opt-btn" ${!canEdit ? "disabled" : ""} onclick="window._editingContestantAnswer=false; contestantAnswer('${escapeJs(opt)}')">
-          ${["أ", "ب", "ج", "د"][idx] || idx + 1}) ${escapeHtml(opt)}
-        </button>
-      `).join("");
-    }
-  } else {
-    if (!state.questionOpen || state.timeExpired) {
-      window._editingContestantAnswer = false;
-      bodyHtml += `<div style="padding:14px; background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.45); border-radius:12px; text-align:center; font-weight:700;">
-        🔒 انتهى الوقت وتم غلق إمكانية الإجابة تلقائياً.
-      </div>`;
-    } else if (resp.answer && !window._editingContestantAnswer) {
-      bodyHtml += `<div style="padding:14px; background:rgba(16,185,129,0.2); border-radius:12px; text-align:center;">
-        ✅ تم تسجيل إجابتك بنجاح (ستظهر للجميع بعد انتهاء الوقت).
-        <div style="margin-top:10px;"><button type="button" onclick="window._editingContestantAnswer=true; renderContestantView();">✏️ تعديل الإجابة</button></div>
-      </div>`;
-    } else {
-      bodyHtml += `
-        <input type="text" id="cOpenAnswerInput" value="${escapeHtml(resp.answer || "")}" placeholder="اكتب إجابتك هنا..." />
-        <button type="button" class="primary" style="width:100%; margin-top:10px; justify-content:center; padding:12px;" ${!team ? "disabled" : ""} onclick="window._editingContestantAnswer=false; contestantAnswer(document.getElementById('cOpenAnswerInput').value)">
-          حفظ / إرسال الإجابة 📤
-        </button>
+      area.innerHTML = `
+        <h4>${q.text} (${q.points} نقط)</h4>
+        <input id="writtenAnsInput" type="text" value="${t.answer || ""}" placeholder="اكتب إجابتك هنا..." />
+        <button class="btn-blue" onclick="submitAnswer(document.getElementById('writtenAnsInput').value.trim())">إرسال الإجابة</button>
       `;
     }
   }
 
-  stage.innerHTML = bodyHtml;
-}
+  function renderAll() {
+    renderQrAndPin();
+    renderHost();
+    renderPlayer();
+  }
 
-function getActiveContestantTeamId() {
-  const pin = getTargetRoomPin();
-  return localStorage.getItem("oualidia_qr_registered_team_" + pin) || contestantTeamId;
-}
-
-function contestantAnswer(ans) {
-  const teamId = getActiveContestantTeamId();
-  if (!teamId || !state.questionOpen || state.timeExpired || !state.activeQuestionId) return;
-  const trimmed = (ans || "").trim();
-  if (!trimmed) return;
-  const elapsed = state.questionStartTime ? Math.max(0.1, parseFloat(((Date.now() - state.questionStartTime) / 1000).toFixed(1))) : 0.5;
-  if (!state.responses) state.responses = {};
-  const prevShuffled = isValidResponseForActiveStage(state.responses[teamId], state.activeQuestionId, state.stageSessionId)
-    ? (state.responses[teamId].shuffledOptions || [])
-    : [];
-  state.responses[teamId] = {
-    questionId: state.activeQuestionId,
-    sessionId: state.stageSessionId || "",
-    answer: trimmed,
-    shuffledOptions: prevShuffled,
-    timeSec: elapsed,
-    graded: false
-  };
-  const team = state.teams.find(t => t.id === teamId);
-  if (team) team.lastFeedback = `تم إرسال الإجابة (${elapsed}ث)`;
-  playTone(740, 0.1, "sine");
-  sendContestantAction(getTargetRoomPin(), {
-    type: "ANSWER",
-    teamId,
-    questionId: state.activeQuestionId,
-    sessionId: state.stageSessionId || "",
-    answer: trimmed,
-    timeSec: elapsed
+  window.addEventListener("storage", () => {
+    state = loadState();
+    renderAll();
   });
-  renderContestantView();
-}
 
-function contestantBuzz() {
-  const teamId = getActiveContestantTeamId();
-  if (!teamId || state.timeExpired) return;
-  if (state.buzzerLockedBy && state.buzzerLockedBy !== teamId) return;
-  const qId = state.activeQuestionId || ((state.questions.find(item => item.type === "buzzer") || state.questions[0] || {}).id) || "";
-  const pressTs = Date.now();
-  const elapsed = state.questionStartTime ? Math.max(0.01, parseFloat(((pressTs - state.questionStartTime) / 1000).toFixed(2))) : 0.1;
-  state.activeQuestionId = qId;
-  state.buzzerLockedBy = teamId;
-  state.buzzerPressedAt = pressTs;
-  state.timeExpired = false;
-  window._localBuzzLock = { teamId, qId, pressTs, until: Date.now() + 8000 };
-  if (!state.responses) state.responses = {};
-  state.responses[teamId] = {
-    questionId: qId,
-    sessionId: state.stageSessionId || "",
-    answer: "⚡ ضغط أسرع",
-    shuffledOptions: [],
-    timeSec: elapsed,
-    pressTs,
-    graded: false
-  };
-  const team = state.teams.find(t => t.id === teamId);
-  if (team) {
-    team.connected = true;
-    team.lastFeedback = `⚡ الأسرع (${elapsed}ث)`;
+  // التقاط الرمز تلقائياً عند فتح الرابط بالهاتف (مثل ?pin=59084 أو #room-pin:59084)
+  const incomingPin = extractPinFromLocation();
+  if (incomingPin) {
+    state.pin = incomingPin;
+    saveState();
+    switchView("player");
+    document.getElementById("playerPinInput").value = incomingPin;
+  } else {
+    renderAll();
   }
-  renderContestantView();
-  const cleanTeamName = (team && team.name) ? team.name.trim() : "";
-  sendContestantAction(getTargetRoomPin(), {
-    type: "BUZZ",
-    teamId,
-    teamName: cleanTeamName,
-    questionId: qId,
-    sessionId: state.stageSessionId || "",
-    timeSec: elapsed,
-    pressTs
-  });
-}
-
-if (channel) {
-  channel.onmessage = (ev) => {
-    if (ev.data?.type === "STATE_UPDATE" && ev.data.state) {
-      mergeRemoteState(ev.data.state);
-      scheduleRenderAll();
-      if (isContestantView) renderContestantView();
-    }
-  };
-}
-
-document.addEventListener("keydown", (ev) => {
-  if (ev.key === "Escape") {
-    const openModals = [...document.querySelectorAll(".modal-backdrop.open")];
-    if (openModals.length) {
-      const topModal = openModals[openModals.length - 1];
-      if (topModal.id === "stageModal") {
-        closeStageModal();
-      } else {
-        topModal.classList.remove("open");
-      }
-    }
-  }
-});
-
-// Unified fast event delegation for teams & questions
-document.addEventListener("click", (ev) => {
-  const quickScoreBtn = ev.target.closest("[data-quick-score]");
-  if (quickScoreBtn) {
-    ev.preventDefault();
-    const tid = quickScoreBtn.getAttribute("data-quick-score");
-    const dlt = Number(quickScoreBtn.getAttribute("data-delta") || 1);
-    adjustScore(tid, dlt);
-    return;
-  }
-
-  const stageOpenBtn = ev.target.closest("[data-stage-open]");
-  if (stageOpenBtn) {
-    ev.preventDefault();
-    const qId = stageOpenBtn.getAttribute("data-stage-open");
-    openQuestionStage(qId);
-    return;
-  }
-
-  const qEditBtn = ev.target.closest("[data-q-edit]");
-  if (qEditBtn) {
-    ev.preventDefault();
-    const qId = qEditBtn.getAttribute("data-q-edit");
-    openQuestionEditor(qId);
-  }
-});
-
-renderAll();
-detectContestantMode();
-startSupervisorSyncLoop();
 </script>
 </body>
 </html>
