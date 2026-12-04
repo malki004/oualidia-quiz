@@ -53,6 +53,7 @@
       transition: transform 0.12s ease, opacity 0.15s ease;
     }
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #052e16; }
     .btn-blue { background: var(--accent-2); color: #fff; }
     .btn-warn { background: var(--warn); color: #1f1300; }
@@ -98,6 +99,8 @@
       justify-content: center;
       align-items: center;
       margin: 10px 0;
+      min-width: 208px;
+      min-height: 208px;
     }
     .link-box {
       background: #0f172a;
@@ -143,7 +146,16 @@
       background: rgba(59, 130, 246, 0.2);
       color: #93c5fd;
     }
-    .hidden { display: none; }
+    .toast {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.9rem;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -154,10 +166,12 @@
       <p>الرابط الرسمي: <strong>https://malki004.github.io/oualidia-quiz/</strong></p>
     </div>
     <div class="mode-switch">
-      <button class="btn-blue" onclick="switchView('host')">🎛️ لوحة المنشّط ورمز QR</button>
-      <button class="btn-primary" onclick="switchView('player')">📱 دخول الفرق / اللاعبين</button>
+      <button type="button" id="btnNavHost" class="btn-blue">🎛️ لوحة المنشّط ورمز QR</button>
+      <button type="button" id="btnNavPlayer" class="btn-primary">📱 دخول الفرق / اللاعبين</button>
     </div>
   </header>
+
+  <div id="globalNotice" class="toast hidden"></div>
 
   <!-- HOST VIEW -->
   <section id="hostView">
@@ -170,25 +184,25 @@
             <label for="hostPinInput">تغيير رقم الغرفة (PIN)</label>
             <input id="hostPinInput" type="text" value="59084" />
           </div>
-          <button class="btn-warn" style="margin-bottom:12px;" onclick="updateRoomPin()">تحديث الرمز</button>
+          <button type="button" id="btnUpdatePin" class="btn-warn" style="margin-bottom:12px;">تحديث الرمز</button>
         </div>
 
-        <label>رابط الدخول المباشر المضمّن في رمز QR (وليس نصاً خاماً):</label>
+        <label>رابط الدخول المباشر المضمّن في رمز QR:</label>
         <div class="link-box" id="qrFullUrlText"></div>
 
         <div style="text-align:center;">
           <div id="qrcodeBox"></div>
         </div>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button class="btn-ghost" onclick="copyQrUrl()">📋 نسخ الرابط</button>
-          <button class="btn-blue" onclick="openPlayerWithCurrentPin()">🚀 فتح واجهة الفريق بهذا الرمز</button>
+          <button type="button" id="btnCopyUrl" class="btn-ghost">📋 نسخ الرابط</button>
+          <button type="button" id="btnOpenPlayerPin" class="btn-blue">🚀 فتح واجهة الفريق بهذا الرمز</button>
         </div>
       </div>
 
       <div class="card">
         <h2>📝 إدارة الأسئلة واستيراد Excel</h2>
         <label for="excelFileInput">استيراد بنك الأسئلة من ملف Excel (.xlsx / .csv)</label>
-        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="importExcelQuestions(event)" />
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" />
         <small style="color:var(--muted); display:block; margin-bottom:12px;">
           الأعمدة المدعومة: <code>question</code> (السؤال)، <code>type</code> (<code>mcq</code> أو <code>text</code>)، <code>options</code> (خيارات مفصولة بـ <code>|</code>)، <code>answer</code> (الإجابة الصحيحة)، <code>points</code> (النقط).
         </small>
@@ -210,7 +224,7 @@
         </div>
         <input id="qOptions" type="text" placeholder="الخيارات (مثال: الرباط|الدار البيضاء|فاس|مراكش)" />
         <input id="qAnswer" type="text" placeholder="الإجابة الصحيحة (مثال: الرباط)" />
-        <button class="btn-primary" onclick="addQuestion()">➕ إضافة السؤال</button>
+        <button type="button" id="btnAddQuestion" class="btn-primary">➕ إضافة السؤال</button>
       </div>
     </div>
 
@@ -218,10 +232,10 @@
       <h3>🎯 التحكم بالسؤال الحالي والفرق المتصلة</h3>
       <div id="hostQuestionBox" style="margin-bottom:12px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-        <button class="btn-blue" onclick="prevQuestion()">⬅️ السؤال السابق</button>
-        <button class="btn-blue" onclick="nextQuestion()">السؤال التالي ➡️</button>
-        <button class="btn-warn" onclick="resetBuzzer()">🔔 إعادة ضبط الجرس</button>
-        <button class="btn-ghost" onclick="exportScoresExcel()">📥 تصدير النتائج Excel</button>
+        <button type="button" id="btnPrevQ" class="btn-blue">⬅️ السؤال السابق</button>
+        <button type="button" id="btnNextQ" class="btn-blue">السؤال التالي ➡️</button>
+        <button type="button" id="btnResetBuzzer" class="btn-warn">🔔 إعادة ضبط الجرس</button>
+        <button type="button" id="btnExportExcel" class="btn-ghost">📥 تصدير النتائج Excel</button>
       </div>
 
       <table>
@@ -253,7 +267,7 @@
           <input id="playerTeamInput" type="text" placeholder="مثال: فريق الوليدية / 3APIC-9" />
         </div>
       </div>
-      <button class="btn-primary" onclick="joinTeam()">✅ دخول الغرفة وتسجيل الفريق</button>
+      <button type="button" id="btnJoinTeam" class="btn-primary">✅ دخول الغرفة وتسجيل الفريق</button>
       <p id="joinStatus" style="margin-top:10px; color:#34d399;"></p>
     </div>
 
@@ -268,12 +282,12 @@
 
       <hr style="border-color:var(--border); margin:14px 0;" />
 
-      <button class="buzzer-btn" onclick="triggerBuzzer()">🔔 اضغط الجرس الآن!</button>
+      <button type="button" id="btnBuzzer" class="buzzer-btn">🔔 اضغط الجرس الآن!</button>
       <p id="buzzerStatus" style="text-align:center; margin-top:8px; color:var(--warn); font-weight:600;"></p>
 
       <div class="lifelines">
-        <button id="btnDoublePts" class="btn-warn" onclick="useDoublePoints()">⚡ مضاعفة النقط (x2)</button>
-        <button id="btnFiftyFifty" class="btn-ghost" onclick="useFiftyFifty()">✂️ سحب خيارين (50/50)</button>
+        <button type="button" id="btnDoublePts" class="btn-warn">⚡ مضاعفة النقط (x2)</button>
+        <button type="button" id="btnFiftyFifty" class="btn-ghost">✂️ سحب خيارين (50/50)</button>
       </div>
 
       <div id="playerQuestionArea" style="margin-top:14px;"></div>
@@ -282,8 +296,9 @@
 </div>
 
 <script>
+(function () {
   const BASE_PLATFORM_URL = "https://malki004.github.io/oualidia-quiz/";
-  const STORAGE_KEY = "oualidia_quiz_state_v1";
+  const STORAGE_KEY = "oualidia_quiz_state_v2";
 
   const defaultState = {
     pin: "59084",
@@ -310,21 +325,39 @@
     ]
   };
 
+  function cloneDefault() {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
-    } catch {
-      return structuredClone(defaultState);
+      if (!raw) return cloneDefault();
+      const parsed = JSON.parse(raw);
+      return Object.assign(cloneDefault(), parsed);
+    } catch (e) {
+      return cloneDefault();
     }
   }
 
   let state = loadState();
   let currentPlayerTeam = null;
   let hiddenOptionIndices = [];
+  let lastRenderedQrUrl = "";
+
+  function showNotice(msg) {
+    const el = document.getElementById("globalNotice");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add("hidden"), 3500);
+  }
 
   function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
     renderAll();
   }
 
@@ -332,18 +365,22 @@
     const cleanBase = window.location.href.startsWith("http")
       ? window.location.href.split("#")[0].split("?")[0]
       : BASE_PLATFORM_URL;
-    return `${cleanBase}?pin=${encodeURIComponent(pin.trim())}`;
+    return cleanBase + "?pin=" + encodeURIComponent(String(pin || "").trim());
   }
 
   function extractPinFromLocation() {
-    const params = new URLSearchParams(window.location.search);
-    let pin = params.get("pin");
-    if (!pin && window.location.hash) {
-      const h = decodeURIComponent(window.location.hash);
-      if (h.includes("room-pin:")) pin = h.split("room-pin:")[1].split("&")[0].trim();
-      else if (h.includes("pin=")) pin = h.split("pin=")[1].split("&")[0].trim();
+    try {
+      const params = new URLSearchParams(window.location.search);
+      let pin = params.get("pin");
+      if (!pin && window.location.hash) {
+        const h = decodeURIComponent(window.location.hash);
+        if (h.indexOf("room-pin:") !== -1) pin = h.split("room-pin:")[1].split("&")[0].trim();
+        else if (h.indexOf("pin=") !== -1) pin = h.split("pin=")[1].split("&")[0].trim();
+      }
+      return pin ? pin.trim() : "";
+    } catch (e) {
+      return "";
     }
-    return pin ? pin.trim() : "";
   }
 
   function renderQrAndPin() {
@@ -353,34 +390,26 @@
     document.getElementById("qrFullUrlText").textContent = fullUrl;
 
     const qrBox = document.getElementById("qrcodeBox");
-    qrBox.innerHTML = "";
-    if (typeof QRCode !== "undefined") {
-      new QRCode(qrBox, {
-        text: fullUrl,
-        width: 180,
-        height: 180,
-        correctLevel: QRCode.CorrectLevel.M
-      });
+    if (fullUrl !== lastRenderedQrUrl || !qrBox.hasChildNodes()) {
+      qrBox.innerHTML = "";
+      if (typeof QRCode !== "undefined") {
+        new QRCode(qrBox, {
+          text: fullUrl,
+          width: 180,
+          height: 180,
+          correctLevel: QRCode.CorrectLevel.M
+        });
+        lastRenderedQrUrl = fullUrl;
+      } else {
+        const img = document.createElement("img");
+        img.alt = "QR Code";
+        img.width = 180;
+        img.height = 180;
+        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(fullUrl);
+        qrBox.appendChild(img);
+        lastRenderedQrUrl = fullUrl;
+      }
     }
-  }
-
-  function updateRoomPin() {
-    const val = document.getElementById("hostPinInput").value.trim();
-    if (!val) return;
-    state.pin = val;
-    saveState();
-  }
-
-  function copyQrUrl() {
-    const url = buildJoinUrl(state.pin);
-    navigator.clipboard?.writeText(url);
-    alert("تم نسخ الرابط الكامل:
-" + url);
-  }
-
-  function openPlayerWithCurrentPin() {
-    switchView("player");
-    document.getElementById("playerPinInput").value = state.pin;
   }
 
   function switchView(view) {
@@ -389,13 +418,46 @@
     renderAll();
   }
 
+  function updateRoomPin() {
+    const val = document.getElementById("hostPinInput").value.trim();
+    if (!val) {
+      showNotice("يرجى إدخال رمز غرفة صالح.");
+      return;
+    }
+    state.pin = val;
+    lastRenderedQrUrl = "";
+    saveState();
+    showNotice("تم تحديث رمز الغرفة إلى: " + val);
+  }
+
+  function copyQrUrl() {
+    const url = buildJoinUrl(state.pin);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        showNotice("تم نسخ الرابط الكامل: " + url);
+      }).catch(() => {
+        showNotice("الرابط: " + url);
+      });
+    } else {
+      showNotice("الرابط: " + url);
+    }
+  }
+
+  function openPlayerWithCurrentPin() {
+    switchView("player");
+    document.getElementById("playerPinInput").value = state.pin;
+  }
+
   function addQuestion() {
     const text = document.getElementById("qText").value.trim();
     const type = document.getElementById("qType").value;
     const points = Number(document.getElementById("qPoints").value) || 10;
     const optionsRaw = document.getElementById("qOptions").value.trim();
     const answer = document.getElementById("qAnswer").value.trim();
-    if (!text) return alert("يرجى إدخال نص السؤال.");
+    if (!text) {
+      showNotice("يرجى إدخال نص السؤال أولاً.");
+      return;
+    }
 
     const options = type === "mcq"
       ? optionsRaw.split("|").map(s => s.trim()).filter(Boolean)
@@ -407,13 +469,18 @@
     document.getElementById("qOptions").value = "";
     document.getElementById("qAnswer").value = "";
     saveState();
+    showNotice("تمت إضافة السؤال بنجاح.");
   }
 
   function importExcelQuestions(event) {
     const file = event.target.files[0];
-    if (!file || typeof XLSX === "undefined") return;
+    if (!file) return;
+    if (typeof XLSX === "undefined") {
+      showNotice("مكتبة Excel غير محمّلة بسبب ضعف الاتصال بالإنترنت.");
+      return;
+    }
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = function (e) {
       const wb = XLSX.read(e.target.result, { type: "binary" });
       const sheet = wb.Sheets[wb.SheetNames[0]];
       const rows = XLSX.utils.sheet_to_json(sheet);
@@ -427,9 +494,11 @@
           points: Number(r.points) || 10
         }));
       if (imported.length) {
-        state.questions = [...state.questions, ...imported];
+        state.questions = state.questions.concat(imported);
         saveState();
-        alert(`تم استيراد ${imported.length} سؤالاً بنجاح.`);
+        showNotice("تم استيراد " + imported.length + " سؤالاً بنجاح.");
+      } else {
+        showNotice("لم يتم العثور على عمود question في الملف.");
       }
     };
     reader.readAsBinaryString(file);
@@ -456,10 +525,11 @@
   function resetBuzzer() {
     state.buzzerWinner = null;
     saveState();
+    showNotice("تمت إعادة ضبط الجرس.");
   }
 
-  function awardPoints(teamName, delta) {
-    const t = state.teams.find(x => x.name === teamName);
+  function awardPoints(teamIndex, delta) {
+    const t = state.teams[teamIndex];
     if (!t) return;
     const mult = t.doubleNext ? 2 : 1;
     t.score += delta * mult;
@@ -468,7 +538,10 @@
   }
 
   function exportScoresExcel() {
-    if (typeof XLSX === "undefined") return;
+    if (typeof XLSX === "undefined") {
+      showNotice("مكتبة Excel غير متوفرة حالياً.");
+      return;
+    }
     const ws = XLSX.utils.json_to_sheet(state.teams.map(t => ({
       "الفريق": t.name,
       "النقط": t.score,
@@ -476,7 +549,7 @@
     })));
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "النتائج");
-    XLSX.writeFile(wb, `نتائج_المسابقة_${state.pin}.xlsx`);
+    XLSX.writeFile(wb, "نتائج_المسابقة_" + state.pin + ".xlsx");
   }
 
   function joinTeam() {
@@ -486,7 +559,7 @@
 
     if (pinVal !== state.pin) {
       statusEl.style.color = "#f87171";
-      statusEl.textContent = "رمز الغرفة غير مطابق للغرفة النشطة حالياً.";
+      statusEl.textContent = "رمز الغرفة غير مطابق للغرفة النشطة حالياً (" + state.pin + ").";
       return;
     }
     if (!teamName) {
@@ -502,7 +575,7 @@
     }
     currentPlayerTeam = team.name;
     statusEl.style.color = "#34d399";
-    statusEl.textContent = `تم الانضمام بنجاح إلى الغرفة ${state.pin} باسم: ${team.name}`;
+    statusEl.textContent = "تم الانضمام بنجاح إلى الغرفة " + state.pin + " باسم: " + team.name;
     document.getElementById("playerArena").classList.remove("hidden");
     saveState();
   }
@@ -521,6 +594,7 @@
     t.usedDouble = true;
     t.doubleNext = true;
     saveState();
+    showNotice("تم تفعيل مضاعفة النقط x2 للسؤال القادم!");
   }
 
   function useFiftyFifty() {
@@ -528,12 +602,11 @@
     const t = state.teams.find(x => x.name === currentPlayerTeam);
     if (!t || t.usedFifty || !q || q.type !== "mcq") return;
     t.usedFifty = true;
-    const wrongIndices = q.options
+    hiddenOptionIndices = q.options
       .map((opt, idx) => ({ opt, idx }))
       .filter(item => item.opt !== q.answer)
       .map(item => item.idx)
       .slice(0, 2);
-    hiddenOptionIndices = wrongIndices;
     saveState();
   }
 
@@ -542,31 +615,76 @@
     if (!t) return;
     t.answer = ans;
     saveState();
+    showNotice("تم إرسال إجابتك: " + ans);
   }
 
   function renderHost() {
     const q = state.questions[state.currentQIndex];
-    document.getElementById("hostQuestionBox").innerHTML = q
-      ? `<p><strong>السؤال (${state.currentQIndex + 1}/${state.questions.length}) [${q.points} نقط]:</strong> ${q.text}</p>
-         <p style="color:#34d399; font-size:0.9rem;">الإجابة النموذجية: ${q.answer || "—"}</p>`
-      : "<p>لا توجد أسئلة بعد.</p>";
+    const qBox = document.getElementById("hostQuestionBox");
+    qBox.innerHTML = "";
+    if (q) {
+      const p1 = document.createElement("p");
+      p1.innerHTML = "<strong>السؤال (" + (state.currentQIndex + 1) + "/" + state.questions.length + ") [" + q.points + " نقط]:</strong> ";
+      p1.appendChild(document.createTextNode(q.text));
+      const p2 = document.createElement("p");
+      p2.style.color = "#34d399";
+      p2.style.fontSize = "0.9rem";
+      p2.textContent = "الإجابة النموذجية: " + (q.answer || "—");
+      qBox.appendChild(p1);
+      qBox.appendChild(p2);
+    } else {
+      qBox.textContent = "لا توجد أسئلة بعد.";
+    }
 
     const tbody = document.getElementById("teamsTableBody");
     tbody.innerHTML = "";
-    state.teams.forEach(t => {
+    state.teams.forEach((t, idx) => {
       const tr = document.createElement("tr");
-      const buzzTag = state.buzzerWinner === t.name ? "🔔 ضغط أولاً!" : "—";
-      const dblTag = t.doubleNext ? " ⚡x2" : "";
-      tr.innerHTML = `
-        <td><strong>${t.name}</strong>${dblTag}</td>
-        <td>${buzzTag}</td>
-        <td>${t.answer || "—"}</td>
-        <td><strong>${t.score}</strong></td>
-        <td style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-primary" style="padding:6px 10px;" onclick="awardPoints('${t.name.replace(/'/g, "\'")}', ${q ? q.points : 10})">+${q ? q.points : 10}</button>
-          <button class="btn-danger" style="padding:6px 10px;" onclick="awardPoints('${t.name.replace(/'/g, "\'")}', -5)">-5</button>
-        </td>
-      `;
+
+      const tdName = document.createElement("td");
+      const strongName = document.createElement("strong");
+      strongName.textContent = t.name + (t.doubleNext ? " ⚡x2" : "");
+      tdName.appendChild(strongName);
+
+      const tdBuzz = document.createElement("td");
+      tdBuzz.textContent = state.buzzerWinner === t.name ? "🔔 ضغط أولاً!" : "—";
+
+      const tdAns = document.createElement("td");
+      tdAns.textContent = t.answer || "—";
+
+      const tdScore = document.createElement("td");
+      const strongScore = document.createElement("strong");
+      strongScore.textContent = String(t.score);
+      tdScore.appendChild(strongScore);
+
+      const tdActions = document.createElement("td");
+      tdActions.style.display = "flex";
+      tdActions.style.gap = "6px";
+      tdActions.style.flexWrap = "wrap";
+
+      const pts = q ? q.points : 10;
+      const btnPlus = document.createElement("button");
+      btnPlus.type = "button";
+      btnPlus.className = "btn-primary";
+      btnPlus.style.padding = "6px 10px";
+      btnPlus.textContent = "+" + pts;
+      btnPlus.addEventListener("click", () => awardPoints(idx, pts));
+
+      const btnMinus = document.createElement("button");
+      btnMinus.type = "button";
+      btnMinus.className = "btn-danger";
+      btnMinus.style.padding = "6px 10px";
+      btnMinus.textContent = "-5";
+      btnMinus.addEventListener("click", () => awardPoints(idx, -5));
+
+      tdActions.appendChild(btnPlus);
+      tdActions.appendChild(btnMinus);
+
+      tr.appendChild(tdName);
+      tr.appendChild(tdBuzz);
+      tr.appendChild(tdAns);
+      tr.appendChild(tdScore);
+      tr.appendChild(tdActions);
       tbody.appendChild(tr);
     });
   }
@@ -576,12 +694,12 @@
     const t = state.teams.find(x => x.name === currentPlayerTeam);
     if (!t) return;
 
-    document.getElementById("activeTeamTitle").textContent = `الفريق: ${t.name}`;
-    document.getElementById("activeRoomPill").textContent = `الغرفة: ${state.pin}`;
-    document.getElementById("playerScoreBadge").textContent = `${t.score} نقطة${t.doubleNext ? " (x2 نشط)" : ""}`;
+    document.getElementById("activeTeamTitle").textContent = "الفريق: " + t.name;
+    document.getElementById("activeRoomPill").textContent = "الغرفة: " + state.pin;
+    document.getElementById("playerScoreBadge").textContent = t.score + " نقطة" + (t.doubleNext ? " (x2 نشط)" : "");
 
     document.getElementById("buzzerStatus").textContent = state.buzzerWinner
-      ? (state.buzzerWinner === t.name ? "🎉 أنت أول من ضغط الجرس!" : `🔔 ضغط الجرس فريق: ${state.buzzerWinner}`)
+      ? (state.buzzerWinner === t.name ? "🎉 أنت أول من ضغط الجرس!" : "🔔 ضغط الجرس فريق: " + state.buzzerWinner)
       : "الجرس متاح للضغط";
 
     document.getElementById("btnDoublePts").disabled = t.usedDouble;
@@ -589,24 +707,45 @@
 
     const q = state.questions[state.currentQIndex];
     const area = document.getElementById("playerQuestionArea");
+    area.innerHTML = "";
+
     if (!q) {
-      area.innerHTML = "<p>بانتظار السؤال التالي من المنشّط...</p>";
+      area.textContent = "بانتظار السؤال التالي من المنشّط...";
       return;
     }
 
+    const title = document.createElement("h4");
+    title.textContent = q.text + " (" + q.points + " نقط)";
+    area.appendChild(title);
+
     if (q.type === "mcq") {
-      const optsHtml = q.options.map((opt, idx) => {
-        const isHidden = hiddenOptionIndices.includes(idx);
-        const isSelected = t.answer === opt;
-        return `<button class="option-btn ${isHidden ? "hidden-opt" : ""} ${isSelected ? "selected" : ""}" onclick="submitAnswer('${opt.replace(/'/g, "\'")}')">${opt}</button>`;
-      }).join("");
-      area.innerHTML = `<h4>${q.text} (${q.points} نقط)</h4><div class="options-grid">${optsHtml}</div>`;
+      const grid = document.createElement("div");
+      grid.className = "options-grid";
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        if (hiddenOptionIndices.indexOf(idx) !== -1) btn.classList.add("hidden-opt");
+        if (t.answer === opt) btn.classList.add("selected");
+        btn.textContent = opt;
+        btn.addEventListener("click", () => submitAnswer(opt));
+        grid.appendChild(btn);
+      });
+      area.appendChild(grid);
     } else {
-      area.innerHTML = `
-        <h4>${q.text} (${q.points} نقط)</h4>
-        <input id="writtenAnsInput" type="text" value="${t.answer || ""}" placeholder="اكتب إجابتك هنا..." />
-        <button class="btn-blue" onclick="submitAnswer(document.getElementById('writtenAnsInput').value.trim())">إرسال الإجابة</button>
-      `;
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = t.answer || "";
+      inp.placeholder = "اكتب إجابتك هنا...";
+
+      const sendBtn = document.createElement("button");
+      sendBtn.type = "button";
+      sendBtn.className = "btn-blue";
+      sendBtn.textContent = "إرسال الإجابة";
+      sendBtn.addEventListener("click", () => submitAnswer(inp.value.trim()));
+
+      area.appendChild(inp);
+      area.appendChild(sendBtn);
     }
   }
 
@@ -616,12 +755,28 @@
     renderPlayer();
   }
 
+  // ربط جميع الأزرار عبر addEventListener لضمان عملها 100%
+  document.getElementById("btnNavHost").addEventListener("click", () => switchView("host"));
+  document.getElementById("btnNavPlayer").addEventListener("click", () => switchView("player"));
+  document.getElementById("btnUpdatePin").addEventListener("click", updateRoomPin);
+  document.getElementById("btnCopyUrl").addEventListener("click", copyQrUrl);
+  document.getElementById("btnOpenPlayerPin").addEventListener("click", openPlayerWithCurrentPin);
+  document.getElementById("excelFileInput").addEventListener("change", importExcelQuestions);
+  document.getElementById("btnAddQuestion").addEventListener("click", addQuestion);
+  document.getElementById("btnPrevQ").addEventListener("click", prevQuestion);
+  document.getElementById("btnNextQ").addEventListener("click", nextQuestion);
+  document.getElementById("btnResetBuzzer").addEventListener("click", resetBuzzer);
+  document.getElementById("btnExportExcel").addEventListener("click", exportScoresExcel);
+  document.getElementById("btnJoinTeam").addEventListener("click", joinTeam);
+  document.getElementById("btnBuzzer").addEventListener("click", triggerBuzzer);
+  document.getElementById("btnDoublePts").addEventListener("click", useDoublePoints);
+  document.getElementById("btnFiftyFifty").addEventListener("click", useFiftyFifty);
+
   window.addEventListener("storage", () => {
     state = loadState();
     renderAll();
   });
 
-  // التقاط الرمز تلقائياً عند فتح الرابط بالهاتف (مثل ?pin=59084 أو #room-pin:59084)
   const incomingPin = extractPinFromLocation();
   if (incomingPin) {
     state.pin = incomingPin;
@@ -631,6 +786,7 @@
   } else {
     renderAll();
   }
+})();
 </script>
 </body>
 </html>
