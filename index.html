@@ -4,8 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصة المسابقات التفاعلية - ثانوية الوليدية الإعدادية</title>
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -27,9 +25,9 @@
       min-height: 100vh;
       padding: 16px;
     }
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     header {
-      background: rgba(30, 41, 59, 0.92);
+      background: rgba(30, 41, 59, 0.95);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px 20px;
@@ -40,7 +38,7 @@
       gap: 12px;
       margin-bottom: 18px;
     }
-    .brand h1 { margin: 0; font-size: 1.25rem; color: #fff; }
+    .brand h1 { margin: 0; font-size: 1.2rem; color: #fff; }
     .brand p { margin: 4px 0 0; font-size: 0.85rem; color: var(--muted); }
     .mode-switch { display: flex; gap: 8px; flex-wrap: wrap; }
     button {
@@ -50,7 +48,7 @@
       padding: 10px 16px;
       font-size: 0.95rem;
       font-weight: 600;
-      transition: transform 0.12s ease, opacity 0.15s ease;
+      touch-action: manipulation;
     }
     button:active { transform: scale(0.98); }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -59,10 +57,11 @@
     .btn-warn { background: var(--warn); color: #1f1300; }
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
     .card {
-      background: rgba(30, 41, 59, 0.92);
+      background: rgba(30, 41, 59, 0.95);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
@@ -70,14 +69,14 @@
     }
     .card h2, .card h3 { margin-top: 0; }
     label { display: block; margin-bottom: 6px; font-size: 0.9rem; color: var(--muted); }
-    input, select, textarea {
+    input, select {
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #0f172a;
       color: var(--text);
-      font-size: 1rem;
+      font-size: 0.98rem;
       margin-bottom: 12px;
     }
     .pin-badge {
@@ -117,8 +116,8 @@
     }
     .buzzer-btn {
       width: 100%;
-      padding: 22px;
-      font-size: 1.4rem;
+      padding: 20px;
+      font-size: 1.35rem;
       border-radius: 18px;
       background: linear-gradient(135deg, #ef4444, #dc2626);
       color: #fff;
@@ -133,10 +132,10 @@
       text-align: right;
       padding: 14px;
     }
-    .option-btn.selected { border-color: var(--accent); background: rgba(16, 185, 129, 0.2); }
+    .option-btn.selected { border-color: var(--accent); background: rgba(16, 185, 129, 0.25); }
     .hidden-opt { opacity: 0.25; pointer-events: none; text-decoration: line-through; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: right; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px; text-align: right; vertical-align: middle; }
     th { color: var(--muted); font-size: 0.85rem; }
     .status-pill {
       display: inline-block;
@@ -147,14 +146,27 @@
       color: #93c5fd;
     }
     .toast {
-      background: rgba(16, 185, 129, 0.18);
-      border: 1px solid rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid rgba(16, 185, 129, 0.5);
       color: #6ee7b7;
       padding: 10px 14px;
       border-radius: 10px;
       margin-bottom: 12px;
       font-size: 0.9rem;
     }
+    .q-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .q-item.active-q { border-color: var(--accent); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -163,11 +175,12 @@
   <header>
     <div class="brand">
       <h1>🏆 منصة المسابقات التفاعلية — ثانوية الوليدية الإعدادية</h1>
-      <p>الرابط الرسمي: <strong>https://malki004.github.io/oualidia-quiz/</strong></p>
+      <p>الرابط الرسمي: <strong>https://malki004.github.io/oualidia-quiz/</strong> <span id="jsStatusBadge" class="status-pill">جاهز ويعمل ✓</span></p>
     </div>
     <div class="mode-switch">
-      <button type="button" id="btnNavHost" class="btn-blue">🎛️ لوحة المنشّط ورمز QR</button>
-      <button type="button" id="btnNavPlayer" class="btn-primary">📱 دخول الفرق / اللاعبين</button>
+      <button type="button" data-action="nav-host" class="btn-blue">🎛️ لوحة المنشّط ورمز QR</button>
+      <button type="button" data-action="nav-player" class="btn-primary">📱 دخول الفرق / اللاعبين</button>
+      <button type="button" data-action="restore-defaults" class="btn-ghost">♻️ استعادة النماذج الافتراضية</button>
     </div>
   </header>
 
@@ -184,30 +197,30 @@
             <label for="hostPinInput">تغيير رقم الغرفة (PIN)</label>
             <input id="hostPinInput" type="text" value="59084" />
           </div>
-          <button type="button" id="btnUpdatePin" class="btn-warn" style="margin-bottom:12px;">تحديث الرمز</button>
+          <button type="button" data-action="update-pin" class="btn-warn" style="margin-bottom:12px;">تحديث الرمز</button>
         </div>
 
         <label>رابط الدخول المباشر المضمّن في رمز QR:</label>
-        <div class="link-box" id="qrFullUrlText"></div>
+        <div class="link-box" id="qrFullUrlText">https://malki004.github.io/oualidia-quiz/?pin=59084</div>
 
         <div style="text-align:center;">
           <div id="qrcodeBox"></div>
         </div>
         <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
-          <button type="button" id="btnCopyUrl" class="btn-ghost">📋 نسخ الرابط</button>
-          <button type="button" id="btnOpenPlayerPin" class="btn-blue">🚀 فتح واجهة الفريق بهذا الرمز</button>
+          <button type="button" data-action="copy-url" class="btn-ghost">📋 نسخ الرابط</button>
+          <button type="button" data-action="open-player-pin" class="btn-blue">🚀 فتح واجهة الفريق بهذا الرمز</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>📝 إدارة الأسئلة واستيراد Excel</h2>
-        <label for="excelFileInput">استيراد بنك الأسئلة من ملف Excel (.xlsx / .csv)</label>
-        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" />
+        <h2 id="qFormHeading">📝 إضافة أو تعديل سؤال في بنك الأسئلة</h2>
+        <label for="csvFileInput">استيراد أسئلة إضافية من ملف CSV (أو Excel محفوظ بصيغة CSV)</label>
+        <input type="file" id="csvFileInput" accept=".csv,.txt" />
         <small style="color:var(--muted); display:block; margin-bottom:12px;">
-          الأعمدة المدعومة: <code>question</code> (السؤال)، <code>type</code> (<code>mcq</code> أو <code>text</code>)، <code>options</code> (خيارات مفصولة بـ <code>|</code>)، <code>answer</code> (الإجابة الصحيحة)، <code>points</code> (النقط).
+          الأعمدة: <code>question,type,options,answer,points</code> (الخيارات مفصولة بـ <code>|</code>).
         </small>
 
-        <label for="qText">إضافة سؤال سريع</label>
+        <label for="qText">نص السؤال</label>
         <input id="qText" type="text" placeholder="مثال: ما عاصمة المملكة المغربية؟" />
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
           <div>
@@ -222,9 +235,14 @@
             <input id="qPoints" type="number" value="10" min="1" />
           </div>
         </div>
-        <input id="qOptions" type="text" placeholder="الخيارات (مثال: الرباط|الدار البيضاء|فاس|مراكش)" />
-        <input id="qAnswer" type="text" placeholder="الإجابة الصحيحة (مثال: الرباط)" />
-        <button type="button" id="btnAddQuestion" class="btn-primary">➕ إضافة السؤال</button>
+        <label for="qOptions">الخيارات (مفصولة بـ | لأسئلة الاختيار من متعدد)</label>
+        <input id="qOptions" type="text" placeholder="مثال: الرباط|الدار البيضاء|فاس|مراكش" />
+        <label for="qAnswer">الإجابة الصحيحة</label>
+        <input id="qAnswer" type="text" placeholder="مثال: الرباط" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btnSaveQuestion" data-action="save-question" class="btn-primary">➕ إضافة السؤال للبنك</button>
+          <button type="button" id="btnCancelEditQ" data-action="cancel-edit-q" class="btn-ghost hidden">إلغاء التعديل</button>
+        </div>
       </div>
     </div>
 
@@ -232,10 +250,19 @@
       <h3>🎯 التحكم بالسؤال الحالي والفرق المتصلة</h3>
       <div id="hostQuestionBox" style="margin-bottom:12px;"></div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-        <button type="button" id="btnPrevQ" class="btn-blue">⬅️ السؤال السابق</button>
-        <button type="button" id="btnNextQ" class="btn-blue">السؤال التالي ➡️</button>
-        <button type="button" id="btnResetBuzzer" class="btn-warn">🔔 إعادة ضبط الجرس</button>
-        <button type="button" id="btnExportExcel" class="btn-ghost">📥 تصدير النتائج Excel</button>
+        <button type="button" data-action="prev-q" class="btn-blue">⬅️ السؤال السابق</button>
+        <button type="button" data-action="next-q" class="btn-blue">السؤال التالي ➡️</button>
+        <button type="button" data-action="reset-buzzer" class="btn-warn">🔔 إعادة ضبط الجرس</button>
+        <button type="button" data-action="export-csv" class="btn-ghost">📥 تصدير النتائج CSV</button>
+      </div>
+
+      <h4>👥 الفرق المسجلة (مع إمكانية تعديل الاسم والنقط أو إضافة فريق)</h4>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end; margin-bottom:10px;">
+        <div style="flex:1; min-width:200px;">
+          <label for="newTeamNameInput">إضافة فريق جديد</label>
+          <input id="newTeamNameInput" type="text" placeholder="مثال: فريق الصغيرات / 2APIC-9" style="margin-bottom:0;" />
+        </div>
+        <button type="button" data-action="add-team-host" class="btn-primary">➕ إضافة فريق</button>
       </div>
 
       <table>
@@ -245,11 +272,16 @@
             <th>الحالة / الجرس</th>
             <th>آخر إجابة</th>
             <th>النقط</th>
-            <th>إجراءات سريعة</th>
+            <th>تعديل وتحكم</th>
           </tr>
         </thead>
         <tbody id="teamsTableBody"></tbody>
       </table>
+    </div>
+
+    <div class="card">
+      <h3>📚 بنك الأسئلة الحالي (نماذج جاهزة قابلة للتعديل أو الحذف)</h3>
+      <div id="questionsBankList"></div>
     </div>
   </section>
 
@@ -267,7 +299,7 @@
           <input id="playerTeamInput" type="text" placeholder="مثال: فريق الوليدية / 3APIC-9" />
         </div>
       </div>
-      <button type="button" id="btnJoinTeam" class="btn-primary">✅ دخول الغرفة وتسجيل الفريق</button>
+      <button type="button" data-action="join-team" class="btn-primary">✅ دخول الغرفة وتسجيل الفريق</button>
       <p id="joinStatus" style="margin-top:10px; color:#34d399;"></p>
     </div>
 
@@ -282,12 +314,12 @@
 
       <hr style="border-color:var(--border); margin:14px 0;" />
 
-      <button type="button" id="btnBuzzer" class="buzzer-btn">🔔 اضغط الجرس الآن!</button>
+      <button type="button" data-action="buzzer" class="buzzer-btn">🔔 اضغط الجرس الآن!</button>
       <p id="buzzerStatus" style="text-align:center; margin-top:8px; color:var(--warn); font-weight:600;"></p>
 
       <div class="lifelines">
-        <button type="button" id="btnDoublePts" class="btn-warn">⚡ مضاعفة النقط (x2)</button>
-        <button type="button" id="btnFiftyFifty" class="btn-ghost">✂️ سحب خيارين (50/50)</button>
+        <button type="button" id="btnDoublePts" data-action="double-pts" class="btn-warn">⚡ مضاعفة النقط (x2)</button>
+        <button type="button" id="btnFiftyFifty" data-action="fifty-fifty" class="btn-ghost">✂️ سحب خيارين (50/50)</button>
       </div>
 
       <div id="playerQuestionArea" style="margin-top:14px;"></div>
@@ -296,11 +328,11 @@
 </div>
 
 <script>
-(function () {
-  const BASE_PLATFORM_URL = "https://malki004.github.io/oualidia-quiz/";
-  const STORAGE_KEY = "oualidia_quiz_state_v2";
+document.addEventListener("DOMContentLoaded", function () {
+  var BASE_PLATFORM_URL = "https://malki004.github.io/oualidia-quiz/";
+  var STORAGE_KEY = "oualidia_quiz_state_v5";
 
-  const defaultState = {
+  var defaultState = {
     pin: "59084",
     currentQIndex: 0,
     buzzerWinner: null,
@@ -318,10 +350,19 @@
         options: [],
         answer: "المد والجزر",
         points: 15
+      },
+      {
+        text: "ما هو النشاط البحري الذي تشتهر به الوليدية ويُعرف بجودة منتجاته؟",
+        type: "mcq",
+        options: ["تربية المحار والمحاريات", "استخراج الفوسفاط", "صناعة السيارات", "زراعة البن"],
+        answer: "تربية المحار والمحاريات",
+        points: 10
       }
     ],
     teams: [
-      { name: "فريق البرعمات", score: 10, answer: "", doubleNext: false, usedDouble: false, usedFifty: false }
+      { name: "فريق البرعمات", score: 10, answer: "", doubleNext: false, usedDouble: false, usedFifty: false },
+      { name: "فريق الصغيرات", score: 15, answer: "", doubleNext: false, usedDouble: false, usedFifty: false },
+      { name: "فريق 3APIC-9", score: 20, answer: "", doubleNext: false, usedDouble: false, usedFifty: false }
     ]
   };
 
@@ -331,38 +372,48 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      var raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return cloneDefault();
-      const parsed = JSON.parse(raw);
-      return Object.assign(cloneDefault(), parsed);
+      var parsed = JSON.parse(raw);
+      var merged = Object.assign(cloneDefault(), parsed);
+      if (!Array.isArray(merged.questions) || merged.questions.length === 0) {
+        merged.questions = cloneDefault().questions;
+      }
+      if (!Array.isArray(merged.teams) || merged.teams.length === 0) {
+        merged.teams = cloneDefault().teams;
+      }
+      return merged;
     } catch (e) {
       return cloneDefault();
     }
   }
 
-  let state = loadState();
-  let currentPlayerTeam = null;
-  let hiddenOptionIndices = [];
-  let lastRenderedQrUrl = "";
+  var state = loadState();
+  var currentPlayerTeam = null;
+  var hiddenOptionIndices = [];
+  var lastRenderedQrUrl = "";
+  var editingQuestionIndex = null;
 
   function showNotice(msg) {
-    const el = document.getElementById("globalNotice");
+    var el = document.getElementById("globalNotice");
     if (!el) return;
     el.textContent = msg;
     el.classList.remove("hidden");
     clearTimeout(el._timer);
-    el._timer = setTimeout(() => el.classList.add("hidden"), 3500);
+    el._timer = setTimeout(function () {
+      el.classList.add("hidden");
+    }, 3500);
   }
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
     renderAll();
   }
 
   function buildJoinUrl(pin) {
-    const cleanBase = window.location.href.startsWith("http")
+    var cleanBase = window.location.href.indexOf("http") === 0
       ? window.location.href.split("#")[0].split("?")[0]
       : BASE_PLATFORM_URL;
     return cleanBase + "?pin=" + encodeURIComponent(String(pin || "").trim());
@@ -370,45 +421,62 @@
 
   function extractPinFromLocation() {
     try {
-      const params = new URLSearchParams(window.location.search);
-      let pin = params.get("pin");
-      if (!pin && window.location.hash) {
-        const h = decodeURIComponent(window.location.hash);
-        if (h.indexOf("room-pin:") !== -1) pin = h.split("room-pin:")[1].split("&")[0].trim();
-        else if (h.indexOf("pin=") !== -1) pin = h.split("pin=")[1].split("&")[0].trim();
-      }
-      return pin ? pin.trim() : "";
+      var search = window.location.search || "";
+      var match = search.match(/[?&]pin=([^&]+)/);
+      if (match && match[1]) return decodeURIComponent(match[1]).trim();
+      var hash = decodeURIComponent(window.location.hash || "");
+      if (hash.indexOf("room-pin:") !== -1) return hash.split("room-pin:")[1].split("&")[0].trim();
+      if (hash.indexOf("pin=") !== -1) return hash.split("pin=")[1].split("&")[0].trim();
+      return "";
     } catch (e) {
       return "";
     }
   }
 
+  function resetQuestionForm() {
+    editingQuestionIndex = null;
+    document.getElementById("qFormHeading").textContent = "📝 إضافة أو تعديل سؤال في بنك الأسئلة";
+    document.getElementById("btnSaveQuestion").textContent = "➕ إضافة السؤال للبنك";
+    document.getElementById("btnCancelEditQ").classList.add("hidden");
+    document.getElementById("qText").value = "";
+    document.getElementById("qType").value = "mcq";
+    document.getElementById("qPoints").value = "10";
+    document.getElementById("qOptions").value = "";
+    document.getElementById("qAnswer").value = "";
+  }
+
+  function startEditQuestion(idx) {
+    var q = state.questions[idx];
+    if (!q) return;
+    editingQuestionIndex = idx;
+    document.getElementById("qFormHeading").textContent = "✏️ تعديل السؤال رقم " + (idx + 1);
+    document.getElementById("btnSaveQuestion").textContent = "💾 حفظ التعديلات على السؤال";
+    document.getElementById("btnCancelEditQ").classList.remove("hidden");
+    document.getElementById("qText").value = q.text || "";
+    document.getElementById("qType").value = q.type || "mcq";
+    document.getElementById("qPoints").value = String(q.points || 10);
+    document.getElementById("qOptions").value = Array.isArray(q.options) ? q.options.join("|") : "";
+    document.getElementById("qAnswer").value = q.answer || "";
+    document.getElementById("qText").focus();
+    showNotice("أنت الآن في وضع تعديل السؤال رقم " + (idx + 1));
+  }
+
   function renderQrAndPin() {
     document.getElementById("hostPinDisplay").textContent = state.pin;
     document.getElementById("hostPinInput").value = state.pin;
-    const fullUrl = buildJoinUrl(state.pin);
+    var fullUrl = buildJoinUrl(state.pin);
     document.getElementById("qrFullUrlText").textContent = fullUrl;
 
-    const qrBox = document.getElementById("qrcodeBox");
+    var qrBox = document.getElementById("qrcodeBox");
     if (fullUrl !== lastRenderedQrUrl || !qrBox.hasChildNodes()) {
       qrBox.innerHTML = "";
-      if (typeof QRCode !== "undefined") {
-        new QRCode(qrBox, {
-          text: fullUrl,
-          width: 180,
-          height: 180,
-          correctLevel: QRCode.CorrectLevel.M
-        });
-        lastRenderedQrUrl = fullUrl;
-      } else {
-        const img = document.createElement("img");
-        img.alt = "QR Code";
-        img.width = 180;
-        img.height = 180;
-        img.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(fullUrl);
-        qrBox.appendChild(img);
-        lastRenderedQrUrl = fullUrl;
-      }
+      var img = document.createElement("img");
+      img.alt = "QR Code";
+      img.width = 180;
+      img.height = 180;
+      img.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(fullUrl);
+      qrBox.appendChild(img);
+      lastRenderedQrUrl = fullUrl;
     }
   }
 
@@ -418,215 +486,18 @@
     renderAll();
   }
 
-  function updateRoomPin() {
-    const val = document.getElementById("hostPinInput").value.trim();
-    if (!val) {
-      showNotice("يرجى إدخال رمز غرفة صالح.");
-      return;
-    }
-    state.pin = val;
-    lastRenderedQrUrl = "";
-    saveState();
-    showNotice("تم تحديث رمز الغرفة إلى: " + val);
-  }
-
-  function copyQrUrl() {
-    const url = buildJoinUrl(state.pin);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(() => {
-        showNotice("تم نسخ الرابط الكامل: " + url);
-      }).catch(() => {
-        showNotice("الرابط: " + url);
-      });
-    } else {
-      showNotice("الرابط: " + url);
-    }
-  }
-
-  function openPlayerWithCurrentPin() {
-    switchView("player");
-    document.getElementById("playerPinInput").value = state.pin;
-  }
-
-  function addQuestion() {
-    const text = document.getElementById("qText").value.trim();
-    const type = document.getElementById("qType").value;
-    const points = Number(document.getElementById("qPoints").value) || 10;
-    const optionsRaw = document.getElementById("qOptions").value.trim();
-    const answer = document.getElementById("qAnswer").value.trim();
-    if (!text) {
-      showNotice("يرجى إدخال نص السؤال أولاً.");
-      return;
-    }
-
-    const options = type === "mcq"
-      ? optionsRaw.split("|").map(s => s.trim()).filter(Boolean)
-      : [];
-
-    state.questions.push({ text, type, options, answer, points });
-    state.currentQIndex = state.questions.length - 1;
-    document.getElementById("qText").value = "";
-    document.getElementById("qOptions").value = "";
-    document.getElementById("qAnswer").value = "";
-    saveState();
-    showNotice("تمت إضافة السؤال بنجاح.");
-  }
-
-  function importExcelQuestions(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    if (typeof XLSX === "undefined") {
-      showNotice("مكتبة Excel غير محمّلة بسبب ضعف الاتصال بالإنترنت.");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = function (e) {
-      const wb = XLSX.read(e.target.result, { type: "binary" });
-      const sheet = wb.Sheets[wb.SheetNames[0]];
-      const rows = XLSX.utils.sheet_to_json(sheet);
-      const imported = rows
-        .filter(r => r.question)
-        .map(r => ({
-          text: String(r.question).trim(),
-          type: String(r.type || "mcq").toLowerCase() === "text" ? "text" : "mcq",
-          options: r.options ? String(r.options).split("|").map(s => s.trim()).filter(Boolean) : [],
-          answer: String(r.answer || "").trim(),
-          points: Number(r.points) || 10
-        }));
-      if (imported.length) {
-        state.questions = state.questions.concat(imported);
-        saveState();
-        showNotice("تم استيراد " + imported.length + " سؤالاً بنجاح.");
-      } else {
-        showNotice("لم يتم العثور على عمود question في الملف.");
-      }
-    };
-    reader.readAsBinaryString(file);
-  }
-
-  function prevQuestion() {
-    if (state.currentQIndex > 0) {
-      state.currentQIndex--;
-      state.buzzerWinner = null;
-      hiddenOptionIndices = [];
-      saveState();
-    }
-  }
-
-  function nextQuestion() {
-    if (state.currentQIndex < state.questions.length - 1) {
-      state.currentQIndex++;
-      state.buzzerWinner = null;
-      hiddenOptionIndices = [];
-      saveState();
-    }
-  }
-
-  function resetBuzzer() {
-    state.buzzerWinner = null;
-    saveState();
-    showNotice("تمت إعادة ضبط الجرس.");
-  }
-
-  function awardPoints(teamIndex, delta) {
-    const t = state.teams[teamIndex];
-    if (!t) return;
-    const mult = t.doubleNext ? 2 : 1;
-    t.score += delta * mult;
-    if (delta > 0) t.doubleNext = false;
-    saveState();
-  }
-
-  function exportScoresExcel() {
-    if (typeof XLSX === "undefined") {
-      showNotice("مكتبة Excel غير متوفرة حالياً.");
-      return;
-    }
-    const ws = XLSX.utils.json_to_sheet(state.teams.map(t => ({
-      "الفريق": t.name,
-      "النقط": t.score,
-      "آخر إجابة": t.answer || ""
-    })));
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "النتائج");
-    XLSX.writeFile(wb, "نتائج_المسابقة_" + state.pin + ".xlsx");
-  }
-
-  function joinTeam() {
-    const pinVal = document.getElementById("playerPinInput").value.trim();
-    const teamName = document.getElementById("playerTeamInput").value.trim();
-    const statusEl = document.getElementById("joinStatus");
-
-    if (pinVal !== state.pin) {
-      statusEl.style.color = "#f87171";
-      statusEl.textContent = "رمز الغرفة غير مطابق للغرفة النشطة حالياً (" + state.pin + ").";
-      return;
-    }
-    if (!teamName) {
-      statusEl.style.color = "#f87171";
-      statusEl.textContent = "يرجى إدخال اسم الفريق.";
-      return;
-    }
-
-    let team = state.teams.find(t => t.name === teamName);
-    if (!team) {
-      team = { name: teamName, score: 0, answer: "", doubleNext: false, usedDouble: false, usedFifty: false };
-      state.teams.push(team);
-    }
-    currentPlayerTeam = team.name;
-    statusEl.style.color = "#34d399";
-    statusEl.textContent = "تم الانضمام بنجاح إلى الغرفة " + state.pin + " باسم: " + team.name;
-    document.getElementById("playerArena").classList.remove("hidden");
-    saveState();
-  }
-
-  function triggerBuzzer() {
-    if (!currentPlayerTeam) return;
-    if (!state.buzzerWinner) {
-      state.buzzerWinner = currentPlayerTeam;
-      saveState();
-    }
-  }
-
-  function useDoublePoints() {
-    const t = state.teams.find(x => x.name === currentPlayerTeam);
-    if (!t || t.usedDouble) return;
-    t.usedDouble = true;
-    t.doubleNext = true;
-    saveState();
-    showNotice("تم تفعيل مضاعفة النقط x2 للسؤال القادم!");
-  }
-
-  function useFiftyFifty() {
-    const q = state.questions[state.currentQIndex];
-    const t = state.teams.find(x => x.name === currentPlayerTeam);
-    if (!t || t.usedFifty || !q || q.type !== "mcq") return;
-    t.usedFifty = true;
-    hiddenOptionIndices = q.options
-      .map((opt, idx) => ({ opt, idx }))
-      .filter(item => item.opt !== q.answer)
-      .map(item => item.idx)
-      .slice(0, 2);
-    saveState();
-  }
-
-  function submitAnswer(ans) {
-    const t = state.teams.find(x => x.name === currentPlayerTeam);
-    if (!t) return;
-    t.answer = ans;
-    saveState();
-    showNotice("تم إرسال إجابتك: " + ans);
-  }
-
   function renderHost() {
-    const q = state.questions[state.currentQIndex];
-    const qBox = document.getElementById("hostQuestionBox");
+    if (state.currentQIndex >= state.questions.length) {
+      state.currentQIndex = Math.max(0, state.questions.length - 1);
+    }
+    var q = state.questions[state.currentQIndex];
+    var qBox = document.getElementById("hostQuestionBox");
     qBox.innerHTML = "";
     if (q) {
-      const p1 = document.createElement("p");
-      p1.innerHTML = "<strong>السؤال (" + (state.currentQIndex + 1) + "/" + state.questions.length + ") [" + q.points + " نقط]:</strong> ";
+      var p1 = document.createElement("p");
+      p1.innerHTML = "<strong>السؤال النشط (" + (state.currentQIndex + 1) + "/" + state.questions.length + ") [" + q.points + " نقط]:</strong> ";
       p1.appendChild(document.createTextNode(q.text));
-      const p2 = document.createElement("p");
+      var p2 = document.createElement("p");
       p2.style.color = "#34d399";
       p2.style.fontSize = "0.9rem";
       p2.textContent = "الإجابة النموذجية: " + (q.answer || "—");
@@ -636,49 +507,65 @@
       qBox.textContent = "لا توجد أسئلة بعد.";
     }
 
-    const tbody = document.getElementById("teamsTableBody");
+    var tbody = document.getElementById("teamsTableBody");
     tbody.innerHTML = "";
-    state.teams.forEach((t, idx) => {
-      const tr = document.createElement("tr");
+    state.teams.forEach(function (t, idx) {
+      var tr = document.createElement("tr");
 
-      const tdName = document.createElement("td");
-      const strongName = document.createElement("strong");
+      var tdName = document.createElement("td");
+      var strongName = document.createElement("strong");
       strongName.textContent = t.name + (t.doubleNext ? " ⚡x2" : "");
       tdName.appendChild(strongName);
 
-      const tdBuzz = document.createElement("td");
+      var tdBuzz = document.createElement("td");
       tdBuzz.textContent = state.buzzerWinner === t.name ? "🔔 ضغط أولاً!" : "—";
 
-      const tdAns = document.createElement("td");
+      var tdAns = document.createElement("td");
       tdAns.textContent = t.answer || "—";
 
-      const tdScore = document.createElement("td");
-      const strongScore = document.createElement("strong");
+      var tdScore = document.createElement("td");
+      var strongScore = document.createElement("strong");
       strongScore.textContent = String(t.score);
       tdScore.appendChild(strongScore);
 
-      const tdActions = document.createElement("td");
+      var tdActions = document.createElement("td");
       tdActions.style.display = "flex";
       tdActions.style.gap = "6px";
       tdActions.style.flexWrap = "wrap";
 
-      const pts = q ? q.points : 10;
-      const btnPlus = document.createElement("button");
+      var pts = q ? q.points : 10;
+      var btnPlus = document.createElement("button");
       btnPlus.type = "button";
-      btnPlus.className = "btn-primary";
-      btnPlus.style.padding = "6px 10px";
+      btnPlus.className = "btn-primary btn-sm";
       btnPlus.textContent = "+" + pts;
-      btnPlus.addEventListener("click", () => awardPoints(idx, pts));
+      btnPlus.setAttribute("data-action", "award-plus");
+      btnPlus.setAttribute("data-team-index", String(idx));
 
-      const btnMinus = document.createElement("button");
+      var btnMinus = document.createElement("button");
       btnMinus.type = "button";
-      btnMinus.className = "btn-danger";
-      btnMinus.style.padding = "6px 10px";
+      btnMinus.className = "btn-danger btn-sm";
       btnMinus.textContent = "-5";
-      btnMinus.addEventListener("click", () => awardPoints(idx, -5));
+      btnMinus.setAttribute("data-action", "award-minus");
+      btnMinus.setAttribute("data-team-index", String(idx));
+
+      var btnRename = document.createElement("button");
+      btnRename.type = "button";
+      btnRename.className = "btn-ghost btn-sm";
+      btnRename.textContent = "✏️ تعديل الاسم";
+      btnRename.setAttribute("data-action", "rename-team");
+      btnRename.setAttribute("data-team-index", String(idx));
+
+      var btnSetScore = document.createElement("button");
+      btnSetScore.type = "button";
+      btnSetScore.className = "btn-warn btn-sm";
+      btnSetScore.textContent = "🔢 ضبط النقط";
+      btnSetScore.setAttribute("data-action", "set-score-team");
+      btnSetScore.setAttribute("data-team-index", String(idx));
 
       tdActions.appendChild(btnPlus);
       tdActions.appendChild(btnMinus);
+      tdActions.appendChild(btnRename);
+      tdActions.appendChild(btnSetScore);
 
       tr.appendChild(tdName);
       tr.appendChild(tdBuzz);
@@ -687,11 +574,64 @@
       tr.appendChild(tdActions);
       tbody.appendChild(tr);
     });
+
+    var bankEl = document.getElementById("questionsBankList");
+    bankEl.innerHTML = "";
+    state.questions.forEach(function (item, idx) {
+      var box = document.createElement("div");
+      box.className = "q-item" + (idx === state.currentQIndex ? " active-q" : "");
+
+      var info = document.createElement("div");
+      var topLine = document.createElement("strong");
+      topLine.textContent = (idx + 1) + ". " + item.text + " [" + item.points + " نقط | " + (item.type === "mcq" ? "اختيارات" : "كتابي") + "]";
+      var subLine = document.createElement("div");
+      subLine.style.fontSize = "0.85rem";
+      subLine.style.color = "#94a3b8";
+      subLine.style.marginTop = "4px";
+      var optsText = item.options && item.options.length ? " | الخيارات: " + item.options.join(" / ") : "";
+      subLine.textContent = "الإجابة: " + (item.answer || "—") + optsText;
+      info.appendChild(topLine);
+      info.appendChild(subLine);
+
+      var btns = document.createElement("div");
+      btns.style.display = "flex";
+      btns.style.gap = "6px";
+      btns.style.flexWrap = "wrap";
+
+      var btnActivate = document.createElement("button");
+      btnActivate.type = "button";
+      btnActivate.className = "btn-blue btn-sm";
+      btnActivate.textContent = "عرض السؤال";
+      btnActivate.setAttribute("data-action", "activate-q");
+      btnActivate.setAttribute("data-q-index", String(idx));
+
+      var btnEdit = document.createElement("button");
+      btnEdit.type = "button";
+      btnEdit.className = "btn-warn btn-sm";
+      btnEdit.textContent = "✏️ تعديل";
+      btnEdit.setAttribute("data-action", "edit-q");
+      btnEdit.setAttribute("data-q-index", String(idx));
+
+      var btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "btn-danger btn-sm";
+      btnDel.textContent = "🗑️ حذف";
+      btnDel.setAttribute("data-action", "delete-q");
+      btnDel.setAttribute("data-q-index", String(idx));
+
+      btns.appendChild(btnActivate);
+      btns.appendChild(btnEdit);
+      btns.appendChild(btnDel);
+
+      box.appendChild(info);
+      box.appendChild(btns);
+      bankEl.appendChild(box);
+    });
   }
 
   function renderPlayer() {
     if (!currentPlayerTeam) return;
-    const t = state.teams.find(x => x.name === currentPlayerTeam);
+    var t = state.teams.find(function (x) { return x.name === currentPlayerTeam; });
     if (!t) return;
 
     document.getElementById("activeTeamTitle").textContent = "الفريق: " + t.name;
@@ -702,11 +642,11 @@
       ? (state.buzzerWinner === t.name ? "🎉 أنت أول من ضغط الجرس!" : "🔔 ضغط الجرس فريق: " + state.buzzerWinner)
       : "الجرس متاح للضغط";
 
-    document.getElementById("btnDoublePts").disabled = t.usedDouble;
-    document.getElementById("btnFiftyFifty").disabled = t.usedFifty;
+    document.getElementById("btnDoublePts").disabled = !!t.usedDouble;
+    document.getElementById("btnFiftyFifty").disabled = !!t.usedFifty;
 
-    const q = state.questions[state.currentQIndex];
-    const area = document.getElementById("playerQuestionArea");
+    var q = state.questions[state.currentQIndex];
+    var area = document.getElementById("playerQuestionArea");
     area.innerHTML = "";
 
     if (!q) {
@@ -714,35 +654,37 @@
       return;
     }
 
-    const title = document.createElement("h4");
+    var title = document.createElement("h4");
     title.textContent = q.text + " (" + q.points + " نقط)";
     area.appendChild(title);
 
     if (q.type === "mcq") {
-      const grid = document.createElement("div");
+      var grid = document.createElement("div");
       grid.className = "options-grid";
-      q.options.forEach((opt, idx) => {
-        const btn = document.createElement("button");
+      q.options.forEach(function (opt, idx) {
+        var btn = document.createElement("button");
         btn.type = "button";
         btn.className = "option-btn";
         if (hiddenOptionIndices.indexOf(idx) !== -1) btn.classList.add("hidden-opt");
         if (t.answer === opt) btn.classList.add("selected");
         btn.textContent = opt;
-        btn.addEventListener("click", () => submitAnswer(opt));
+        btn.setAttribute("data-action", "select-option");
+        btn.setAttribute("data-option", opt);
         grid.appendChild(btn);
       });
       area.appendChild(grid);
     } else {
-      const inp = document.createElement("input");
+      var inp = document.createElement("input");
       inp.type = "text";
+      inp.id = "writtenAnsInput";
       inp.value = t.answer || "";
       inp.placeholder = "اكتب إجابتك هنا...";
 
-      const sendBtn = document.createElement("button");
+      var sendBtn = document.createElement("button");
       sendBtn.type = "button";
       sendBtn.className = "btn-blue";
       sendBtn.textContent = "إرسال الإجابة";
-      sendBtn.addEventListener("click", () => submitAnswer(inp.value.trim()));
+      sendBtn.setAttribute("data-action", "submit-written");
 
       area.appendChild(inp);
       area.appendChild(sendBtn);
@@ -755,29 +697,281 @@
     renderPlayer();
   }
 
-  // ربط جميع الأزرار عبر addEventListener لضمان عملها 100%
-  document.getElementById("btnNavHost").addEventListener("click", () => switchView("host"));
-  document.getElementById("btnNavPlayer").addEventListener("click", () => switchView("player"));
-  document.getElementById("btnUpdatePin").addEventListener("click", updateRoomPin);
-  document.getElementById("btnCopyUrl").addEventListener("click", copyQrUrl);
-  document.getElementById("btnOpenPlayerPin").addEventListener("click", openPlayerWithCurrentPin);
-  document.getElementById("excelFileInput").addEventListener("change", importExcelQuestions);
-  document.getElementById("btnAddQuestion").addEventListener("click", addQuestion);
-  document.getElementById("btnPrevQ").addEventListener("click", prevQuestion);
-  document.getElementById("btnNextQ").addEventListener("click", nextQuestion);
-  document.getElementById("btnResetBuzzer").addEventListener("click", resetBuzzer);
-  document.getElementById("btnExportExcel").addEventListener("click", exportScoresExcel);
-  document.getElementById("btnJoinTeam").addEventListener("click", joinTeam);
-  document.getElementById("btnBuzzer").addEventListener("click", triggerBuzzer);
-  document.getElementById("btnDoublePts").addEventListener("click", useDoublePoints);
-  document.getElementById("btnFiftyFifty").addEventListener("click", useFiftyFifty);
+  document.body.addEventListener("click", function (e) {
+    var btn = e.target.closest("button");
+    if (!btn || btn.disabled) return;
+    var action = btn.getAttribute("data-action");
+    if (!action) return;
 
-  window.addEventListener("storage", () => {
+    if (action === "nav-host") {
+      switchView("host");
+    } else if (action === "nav-player") {
+      switchView("player");
+    } else if (action === "restore-defaults") {
+      state = cloneDefault();
+      currentPlayerTeam = null;
+      hiddenOptionIndices = [];
+      lastRenderedQrUrl = "";
+      resetQuestionForm();
+      saveState();
+      showNotice("تمت استعادة نماذج الأسئلة والفرق الافتراضية.");
+    } else if (action === "update-pin") {
+      var val = document.getElementById("hostPinInput").value.trim();
+      if (!val) return showNotice("يرجى إدخال رمز غرفة صالح.");
+      state.pin = val;
+      lastRenderedQrUrl = "";
+      saveState();
+      showNotice("تم تحديث رمز الغرفة إلى: " + val);
+    } else if (action === "copy-url") {
+      var url = buildJoinUrl(state.pin);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          showNotice("تم نسخ الرابط: " + url);
+        }).catch(function () {
+          showNotice("الرابط: " + url);
+        });
+      } else {
+        showNotice("الرابط: " + url);
+      }
+    } else if (action === "open-player-pin") {
+      switchView("player");
+      document.getElementById("playerPinInput").value = state.pin;
+    } else if (action === "save-question") {
+      var text = document.getElementById("qText").value.trim();
+      var type = document.getElementById("qType").value;
+      var points = Number(document.getElementById("qPoints").value) || 10;
+      var optionsRaw = document.getElementById("qOptions").value.trim();
+      var answer = document.getElementById("qAnswer").value.trim();
+      if (!text) return showNotice("يرجى إدخال نص السؤال أولاً.");
+      var options = type === "mcq"
+        ? optionsRaw.split("|").map(function (s) { return s.trim(); }).filter(Boolean)
+        : [];
+      var qObj = { text: text, type: type, options: options, answer: answer, points: points };
+
+      if (editingQuestionIndex !== null && state.questions[editingQuestionIndex]) {
+        state.questions[editingQuestionIndex] = qObj;
+        state.currentQIndex = editingQuestionIndex;
+        resetQuestionForm();
+        saveState();
+        showNotice("تم تحديث السؤال بنجاح.");
+      } else {
+        state.questions.push(qObj);
+        state.currentQIndex = state.questions.length - 1;
+        resetQuestionForm();
+        saveState();
+        showNotice("تمت إضافة السؤال إلى البنك.");
+      }
+    } else if (action === "cancel-edit-q") {
+      resetQuestionForm();
+      showNotice("تم إلغاء تعديل السؤال.");
+    } else if (action === "activate-q") {
+      var qActIdx = Number(btn.getAttribute("data-q-index"));
+      if (state.questions[qActIdx]) {
+        state.currentQIndex = qActIdx;
+        state.buzzerWinner = null;
+        hiddenOptionIndices = [];
+        saveState();
+        showNotice("تم تفعيل السؤال رقم " + (qActIdx + 1));
+      }
+    } else if (action === "edit-q") {
+      var qEdIdx = Number(btn.getAttribute("data-q-index"));
+      startEditQuestion(qEdIdx);
+    } else if (action === "delete-q") {
+      var qDelIdx = Number(btn.getAttribute("data-q-index"));
+      if (state.questions.length <= 1) {
+        return showNotice("يجب الإبقاء على سؤال واحد على الأقل في البنك.");
+      }
+      state.questions.splice(qDelIdx, 1);
+      if (state.currentQIndex >= state.questions.length) {
+        state.currentQIndex = state.questions.length - 1;
+      }
+      if (editingQuestionIndex === qDelIdx) resetQuestionForm();
+      saveState();
+      showNotice("تم حذف السؤال من البنك.");
+    } else if (action === "add-team-host") {
+      var tInp = document.getElementById("newTeamNameInput");
+      var tName = tInp.value.trim();
+      if (!tName) return showNotice("أدخل اسم الفريق أولاً.");
+      var exists = state.teams.some(function (x) { return x.name === tName; });
+      if (exists) return showNotice("هذا الفريق مسجل مسبقاً.");
+      state.teams.push({ name: tName, score: 0, answer: "", doubleNext: false, usedDouble: false, usedFifty: false });
+      tInp.value = "";
+      saveState();
+      showNotice("تمت إضافة الفريق: " + tName);
+    } else if (action === "rename-team") {
+      var rIdx = Number(btn.getAttribute("data-team-index"));
+      var rTeam = state.teams[rIdx];
+      if (!rTeam) return;
+      var updatedName = window.prompt("أدخل الاسم الجديد للفريق:", rTeam.name);
+      if (updatedName && updatedName.trim()) {
+        var oldName = rTeam.name;
+        rTeam.name = updatedName.trim();
+        if (state.buzzerWinner === oldName) state.buzzerWinner = rTeam.name;
+        if (currentPlayerTeam === oldName) currentPlayerTeam = rTeam.name;
+        saveState();
+        showNotice("تم تعديل اسم الفريق إلى: " + rTeam.name);
+      }
+    } else if (action === "set-score-team") {
+      var sIdx = Number(btn.getAttribute("data-team-index"));
+      var sTeam = state.teams[sIdx];
+      if (!sTeam) return;
+      var rawPts = window.prompt("أدخل مجموع النقط الجديد لفريق " + sTeam.name + ":", String(sTeam.score));
+      if (rawPts !== null && rawPts.trim() !== "" && !isNaN(Number(rawPts))) {
+        sTeam.score = Number(rawPts);
+        saveState();
+        showNotice("تم تحديث نقط فريق " + sTeam.name + " إلى " + sTeam.score);
+      }
+    } else if (action === "prev-q") {
+      if (state.currentQIndex > 0) {
+        state.currentQIndex--;
+        state.buzzerWinner = null;
+        hiddenOptionIndices = [];
+        saveState();
+      }
+    } else if (action === "next-q") {
+      if (state.currentQIndex < state.questions.length - 1) {
+        state.currentQIndex++;
+        state.buzzerWinner = null;
+        hiddenOptionIndices = [];
+        saveState();
+      }
+    } else if (action === "reset-buzzer") {
+      state.buzzerWinner = null;
+      saveState();
+      showNotice("تمت إعادة ضبط الجرس.");
+    } else if (action === "export-csv") {
+      var lines = ["الفريق,النقط,آخر إجابة"];
+      state.teams.forEach(function (t) {
+        lines.push('"' + t.name.replace(/"/g, '""') + '",' + t.score + ',"' + (t.answer || "").replace(/"/g, '""') + '"');
+      });
+      var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "نتائج_المسابقة_" + state.pin + ".csv";
+      a.click();
+    } else if (action === "award-plus" || action === "award-minus") {
+      var idx = Number(btn.getAttribute("data-team-index"));
+      var team = state.teams[idx];
+      var qCurPts = state.questions[state.currentQIndex];
+      var delta = action === "award-plus" ? (qCurPts ? qCurPts.points : 10) : -5;
+      if (team) {
+        var mult = team.doubleNext ? 2 : 1;
+        team.score += delta * mult;
+        if (delta > 0) team.doubleNext = false;
+        saveState();
+      }
+    } else if (action === "join-team") {
+      var pinVal = document.getElementById("playerPinInput").value.trim();
+      var teamName = document.getElementById("playerTeamInput").value.trim();
+      var statusEl = document.getElementById("joinStatus");
+      if (pinVal !== state.pin) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "رمز الغرفة غير مطابق للغرفة النشطة حالياً (" + state.pin + ").";
+        return;
+      }
+      if (!teamName) {
+        statusEl.style.color = "#f87171";
+        statusEl.textContent = "يرجى إدخال اسم الفريق.";
+        return;
+      }
+      var existing = state.teams.find(function (t) { return t.name === teamName; });
+      if (!existing) {
+        existing = { name: teamName, score: 0, answer: "", doubleNext: false, usedDouble: false, usedFifty: false };
+        state.teams.push(existing);
+      }
+      currentPlayerTeam = existing.name;
+      statusEl.style.color = "#34d399";
+      statusEl.textContent = "تم الانضمام بنجاح إلى الغرفة " + state.pin + " باسم: " + existing.name;
+      document.getElementById("playerArena").classList.remove("hidden");
+      saveState();
+    } else if (action === "buzzer") {
+      if (!currentPlayerTeam) return;
+      if (!state.buzzerWinner) {
+        state.buzzerWinner = currentPlayerTeam;
+        saveState();
+      }
+    } else if (action === "double-pts") {
+      var tDbl = state.teams.find(function (x) { return x.name === currentPlayerTeam; });
+      if (!tDbl || tDbl.usedDouble) return;
+      tDbl.usedDouble = true;
+      tDbl.doubleNext = true;
+      saveState();
+      showNotice("تم تفعيل مضاعفة النقط x2!");
+    } else if (action === "fifty-fifty") {
+      var qFifty = state.questions[state.currentQIndex];
+      var tFifty = state.teams.find(function (x) { return x.name === currentPlayerTeam; });
+      if (!tFifty || tFifty.usedFifty || !qFifty || qFifty.type !== "mcq") return;
+      tFifty.usedFifty = true;
+      hiddenOptionIndices = qFifty.options
+        .map(function (opt, i) { return { opt: opt, idx: i }; })
+        .filter(function (item) { return item.opt !== qFifty.answer; })
+        .map(function (item) { return item.idx; })
+        .slice(0, 2);
+      saveState();
+    } else if (action === "select-option") {
+      var optVal = btn.getAttribute("data-option");
+      var tOpt = state.teams.find(function (x) { return x.name === currentPlayerTeam; });
+      if (tOpt) {
+        tOpt.answer = optVal;
+        saveState();
+        showNotice("تم اختيار: " + optVal);
+      }
+    } else if (action === "submit-written") {
+      var inpEl = document.getElementById("writtenAnsInput");
+      var tW = state.teams.find(function (x) { return x.name === currentPlayerTeam; });
+      if (tW && inpEl) {
+        tW.answer = inpEl.value.trim();
+        saveState();
+        showNotice("تم إرسال إجابتك: " + tW.answer);
+      }
+    }
+  });
+
+  document.getElementById("csvFileInput").addEventListener("change", function (event) {
+    var file = event.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var text = String(e.target.result || "");
+      var rows = text.split(/\r?\n/).filter(Boolean);
+      if (rows.length < 2) return showNotice("الملف فارغ أو لا يحتوي على صفوف.");
+      var headers = rows[0].split(",").map(function (h) { return h.trim().toLowerCase(); });
+      var qIdx = headers.indexOf("question");
+      var typeIdx = headers.indexOf("type");
+      var optIdx = headers.indexOf("options");
+      var ansIdx = headers.indexOf("answer");
+      var ptsIdx = headers.indexOf("points");
+      if (qIdx === -1) return showNotice("يجب أن يحتوي السطر الأول على عمود question.");
+
+      var added = 0;
+      for (var i = 1; i < rows.length; i++) {
+        var cols = rows[i].split(",");
+        var qText = (cols[qIdx] || "").trim();
+        if (!qText) continue;
+        var qType = typeIdx !== -1 && (cols[typeIdx] || "").trim().toLowerCase() === "text" ? "text" : "mcq";
+        var qOpts = optIdx !== -1 && cols[optIdx]
+          ? cols[optIdx].split("|").map(function (s) { return s.trim(); }).filter(Boolean)
+          : [];
+        var qAns = ansIdx !== -1 ? (cols[ansIdx] || "").trim() : "";
+        var qPts = ptsIdx !== -1 ? (Number(cols[ptsIdx]) || 10) : 10;
+        state.questions.push({ text: qText, type: qType, options: qOpts, answer: qAns, points: qPts });
+        added++;
+      }
+      saveState();
+      showNotice("تمت إضافة " + added + " سؤالاً إلى البنك.");
+    };
+    reader.readAsText(file, "UTF-8");
+  });
+
+  window.addEventListener("storage", function () {
     state = loadState();
     renderAll();
   });
 
-  const incomingPin = extractPinFromLocation();
+  var badge = document.getElementById("jsStatusBadge");
+  if (badge) badge.textContent = "جاهز ويعمل ✓";
+
+  var incomingPin = extractPinFromLocation();
   if (incomingPin) {
     state.pin = incomingPin;
     saveState();
@@ -786,7 +980,7 @@
   } else {
     renderAll();
   }
-})();
+});
 </script>
 </body>
 </html>
